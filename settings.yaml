@@ -1,0 +1,123 @@
+# Gateway settings.
+#
+# Location: repo root (next to go.mod and recipes/). This file is read fresh
+# on each request where it matters (Fix Recipe prompt, default live mode), so
+# edits are hot-reloadable. Port and cache TTL are read at startup.
+
+gateway:
+  title: "Local News Gateway"
+  # Bind address. "" = all interfaces (reachable from your LAN);
+  # "127.0.0.1" = this computer only. Read at startup.
+  host: ""
+  port: 18080
+  cache_ttl_minutes: 3
+
+access:
+  # "approve": devices on your network must be approved at
+  # http://localhost:<port>/devices before they can use the gateway.
+  # This computer (localhost) is always allowed. "open" disables the check.
+  mode: "approve"
+
+live:
+  # Used when the browser has no gw_live cookie yet.
+  default_mode: "bar" # "bar" | "hide"
+
+saved:
+  # "Save for later": copies the extracted PageResult into data/saved/,
+  # separated per approved device. Images are downloaded in the background so
+  # saved articles keep working if the publisher deletes or paywalls them.
+  cache_images: true
+  max_images: 40     # per saved article/gallery
+
+warm:
+  # Polite background warmer: refresh providers one at a time, staggered, so
+  # pages are served from cache (stale-while-revalidate) instead of blocking.
+  enabled: true
+  stagger_seconds: 2 # pause between providers on each pass
+  # A pass repeats every gateway.cache_ttl_minutes.
+
+layout:
+  # Story counts are presentation policy: the extraction layer caches every
+  # card, and the renderer slices per request. A provider template can declare
+  # its own hero capacity with  {{/* hero-count: N */}}  (that wins over these).
+  hero_count: 7      # top stories; the rest flow into "More top stories"
+  more_count: 0      # 0 = all remaining stories; N = limit
+  section_count: 6   # per section; 0 = all stories in that section
+  dashboard_count: 8 # max cards per provider on /dashboard
+
+fix_recipe:
+  # Starts an opencode session with the prompt below appended as the final
+  # argument. The default opens a new console window on Windows.
+  command: "cmd"
+  args: ["/C", "start", "", "opencode", "run"]
+  dry_run: false
+
+  # Hot-reloadable prompt. Placeholders: {project} {page} {target} {site}
+  # {host} {engine} {recipe} {type} {date}.
+  prompt: |
+    You are working in the news-gateway Go project at {project}.
+
+    A user clicked "Fix recipe" on a gateway page that is not extracting well.
+
+    Page shown:  {page}
+    Target URL:  {target}
+    Site:        {site} ({host})
+    Engine:      {engine}
+    Recipe file: {recipe}
+    Page type:   {type}
+
+    Read these first:
+      - recipes/README.md  (site schema, engine semantics, selector cookbook,
+        pitfalls and the required verification checklist)
+      - templates/README.md and STYLING.md (UI/template rules, data contract)
+      - an existing recipe for a similar site (recipes/*.yaml)
+
+    Task: diagnose why this page renders poorly and fix the recipe. Prefer
+    recipe/config changes over Go code changes; only touch Go code if the
+    recipe format genuinely cannot express the fix, and say so explicitly.
+    Recipes are hot-reloaded: recipes/*.yaml and .lua scripts are read on every
+    request, so no restart is required after edits. Keep changes minimal and
+    consistent with the existing recipes.
+
+    Constraints:
+      - Do not modify go_news_gateway_implementation_plan.md or settings.yaml.
+      - Do not change other sites' recipes or the Go code unless strictly
+        necessary for this fix.
+      - Coverage: enumerate every story container on the page and count unique
+        story links; the recipe must capture all real stories, not just one
+        featured block. Report candidate links vs extracted cards and name the
+        containers covered (or why any were excluded).
+      - Verify against the running gateway at http://localhost:18080 using
+        &refresh=1 (results are cached). Check that images are real (not broken
+        relative paths), that the top story is present, and that no navigation/
+        junk cards leak in.
+
+    Verify your work with:
+      go build ./...
+      go vet ./...
+    and by fetching the page again through:
+      http://localhost:18080/view?url=<target>&refresh=1
+
+    Then report what you changed, the selectors you added, and exactly what the
+    page renders now (counts, sample headlines, any remaining gap).
+
+provider_requests:
+  # Hot-reloadable prompt used by the localhost-only "Create recipe" button on
+  # /requests. Placeholders: {project} {url} {host} {name} {note} {date}.
+  prompt: |
+    You are working in the news-gateway Go project at {project}.
+
+    A user requested a new provider: {url} ({name}).
+    Note from the requester: {note}
+
+    Read recipes/README.md first and follow it, including the coverage check:
+    enumerate every story container on the provider's front page and count
+    unique story links; the recipe must capture all real stories, not just a
+    featured block. Create one new YAML file in recipes/ with
+    visibility "public" unless the request says otherwise.
+
+    Verify with go build ./... and go vet ./..., and by fetching
+    http://localhost:18080/view?url=<encoded url>&refresh=1 until the provider
+    page and an article render correctly. Do not modify other recipes,
+    settings.yaml, or go_news_gateway_implementation_plan.md. Report the
+    selectors, the coverage counts, and sample headlines.

@@ -1,0 +1,50 @@
+# NPR — declarative YAML selectors (homepage and section pages differ).
+
+sites:
+  www.npr.org:
+    name: "NPR"
+    type: "yaml"
+    logo:
+      selector: "img[alt='NPR logo']"
+      text: "NPR"
+      color: "#111111"
+    frontpage:
+      card_selector: "article.c-promo-card"
+      title_selector: ".c-promo-card__title"
+      link_selector: ".c-promo-card__title a"
+      image_selector: ".c-promo-card__image--square img"
+      snippet_selector: ".c-promo-card__teaser"
+      ignore_url_substrings:
+        - "/podcasts/"
+        - "/player/"
+    article:
+      title_selector: "div.storytitle h1"
+      byline_selector: ".byline__name"
+      content_container: "#storytext"
+      block_selectors: "p, img"
+      remove_selectors: ".ad-wrap, .related-stories"
+    sections:
+      - name: "World"
+        url: "https://www.npr.org/sections/world/"
+        frontpage:
+          card_selector: "article.item"
+          title_selector: "h2.title a"
+          link_selector: "h2.title a"
+          image_selector: "div.item-image img"
+          snippet_selector: "p.teaser a"
+      - name: "Politics"
+        url: "https://www.npr.org/sections/politics/"
+        frontpage:
+          card_selector: "article.item"
+          title_selector: "h2.title a"
+          link_selector: "h2.title a"
+          image_selector: "div.item-image img"
+          snippet_selector: "p.teaser a"
+      - name: "Business"
+        url: "https://www.npr.org/sections/business/"
+        frontpage:
+          card_selector: "article.item"
+          title_selector: "h2.title a"
+          link_selector: "h2.title a"
+          image_selector: "div.item-image img"
+          snippet_selector: "p.teaser a"

@@ -1,0 +1,41 @@
+# BBC News â€” declarative YAML selectors.
+
+sites:
+  www.bbc.com:
+    name: "BBC News"
+    type: "yaml"
+    logo:
+      selector: "header svg[role='img']"
+      text: "BBC"
+      color: "#bb1919"
+    live_substrings:
+      - "/news/live"
+    frontpage:
+      card_selector: "div[data-testid='dundee-card']"
+      title_selector: "[data-testid='card-headline']"
+      link_selector: "a[data-testid='internal-link']"
+      image_selector: "img[srcset]"
+      snippet_selector: "[data-testid='card-description']"
+      ignore_url_substrings:
+        - "/videos/"
+        - "/av/"
+    article:
+      title_selector: "h1"
+      byline_selector: "[data-testid='byline'], [data-testid='single-byline']"
+      byline:
+        time_selector: "[data-testid='byline'] time"
+        name_selector: "[data-testid='byline'] [class*='AuthorName'], [data-testid='single-byline'] .byline-link-text"
+        role_selector: "[data-testid='byline'] [class*='RoleAndLocation'], [data-testid='single-byline'] [class*='ContributorDetails']"
+        separator: " Â· "
+      content_container: "main"
+      # BBC figures contain a grey placeholder <img> next to the real one; only
+      # the srcset image is the story photo.
+      block_selectors: "p, figure img[srcset]"
+      remove_selectors: "nav"
+    sections:
+      - name: "World"
+        url: "https://www.bbc.com/news/world"
+      - name: "Business"
+        url: "https://www.bbc.com/news/business"
+      - name: "Technology"
+        url: "https://www.bbc.com/news/technology"

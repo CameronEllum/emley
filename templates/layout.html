@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="{{if .Favicon}}{{.Favicon}}{{else}}/static/favicon.svg{{end}}">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/static/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="News Gateway">
+<script>
+(function () {
+  try {
+    var theme = localStorage.getItem('gw_theme');
+    if (theme !== 'dark' && theme !== 'light') {
+      theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    document.documentElement.setAttribute('data-theme', theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) { meta.setAttribute('content', theme === 'dark' ? '#0e1013' : '#ffffff'); }
+    document.documentElement.setAttribute('data-read-mode', localStorage.getItem('gw_read_mode') === 'hide' ? 'hide' : 'grey');
+  } catch (e) {}
+})();
+</script>
+<title>{{if .Title}}{{.Title}} &middot; {{end}}{{.Gateway}}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="topbar" style="--brand: {{.Brand.Color}};">
+  {{template "brands" .}}
+  {{template "topnav" .}}
+</header>
+<main id="main">
+  {{template "livebar" .}}
+  {{template "content" .}}
+</main>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

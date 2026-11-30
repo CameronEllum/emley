@@ -1,0 +1,35 @@
+# CBC News — declarative YAML selectors. The lead story lives in a
+# content-package container, so that container is also a card selector.
+
+sites:
+  www.cbc.ca:
+    name: "CBC News"
+    type: "yaml"
+    home: "https://www.cbc.ca/news"
+    logo:
+      selector: "svg.logoIcon"
+      text: "CBC"
+      color: "#e60505"
+    live_substrings:
+      - "/live/"
+    frontpage:
+      card_selector: "div.card.cardContentPackage, a.card"
+      title_selector: "h3.headline"
+      link_selector: ""
+      image_selector: "img"
+      snippet_selector: ".description"
+      ignore_url_substrings:
+        - "/listen/"
+    article:
+      title_selector: "h1"
+      byline_selector: "[class*='byline']"
+      content_container: ".story"
+      block_selectors: "p, figure img"
+      remove_selectors: ".ad, .related"
+    sections:
+      - name: "World"
+        url: "https://www.cbc.ca/news/world"
+      - name: "Politics"
+        url: "https://www.cbc.ca/news/politics"
+      - name: "Business"
+        url: "https://www.cbc.ca/news/business"

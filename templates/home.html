@@ -1,0 +1,64 @@
+{{define "content"}}<div class="home-head">
+  <p class="kicker">{{.Date}}</p>
+  <h1>Gateway</h1>
+  <p class="lede">Paste a news URL to read it in a clean, local layout &mdash; or browse every configured site at once.</p>
+  <p class="dash-link"><a href="/dashboard">Open dashboard <span aria-hidden="true">&rarr;</span></a></p>
+</div>
+
+<form class="urlbar" action="/view" method="get" role="search">
+  <label class="field">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg>
+    <input type="url" name="url" placeholder="Paste an article link" aria-label="Article URL" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+  </label>
+  <button type="submit">Read</button>
+</form>
+
+<div class="sites-head">
+  <h2 class="kicker">My providers</h2>
+  <button type="button" id="editToggle" class="edit-toggle" onclick="toggleEditMode()">Edit</button>
+</div>
+<div class="sites" id="mySites" data-dropzone="my"></div>
+<p class="sites-empty" id="mySitesEmpty">Drag providers here to build your gateway.</p>
+
+<h2 class="kicker all-heading">All providers</h2>
+<div class="sites" id="allSites" data-dropzone="all">
+  {{range .Sites}}
+    <div class="site-row" data-key="{{.Key}}">
+      <a class="site" href="{{.Href}}">
+        <span class="grip" aria-hidden="true" title="Drag to add or reorder">&#10303;</span>
+        <span class="site-id">
+          {{if .LogoHTML}}<span class="site-mark">{{.LogoHTML}}</span>
+          {{else if .Logo}}<img class="site-logo" src="{{.Logo}}" alt="{{.Name}}">
+          {{else}}<span class="wordmark" style="color: {{.Color}}">{{if .Text}}{{.Text}}{{else}}{{.Name}}{{end}}</span>{{end}}
+          {{if .Private}}<span class="tag-private">Private</span>{{end}}
+          {{if .Health.Known}}<span class="health health-{{.Health.Status}}" title="{{.Health.Tooltip}}" aria-label="{{.Health.Tooltip}}"></span>{{end}}
+        </span>
+        <span class="go">Open <span aria-hidden="true">&rarr;</span></span>
+      </a>
+      <div class="site-controls">
+        <button type="button" class="ctrl ctrl-add" data-move="add" aria-label="Add to my providers">+</button>
+        <button type="button" class="ctrl ctrl-remove" data-move="remove" aria-label="Remove from my providers">&times;</button>
+      </div>
+    </div>
+  {{end}}
+</div>
+<p class="sites-empty" id="allSitesEmpty">Every available provider is in your list.</p>
+
+<h2 class="kicker settings-heading">Settings</h2>
+<form class="settings" action="/" method="get">
+  <fieldset class="settings-group">
+    <legend>Live stories</legend>
+    <div class="segmented">
+      <label><input type="radio" name="live" value="bar" {{if eq .LiveMode "bar"}}checked{{end}}><span>Show above stories</span></label>
+      <label><input type="radio" name="live" value="hide" {{if eq .LiveMode "hide"}}checked{{end}}><span>Hide everywhere</span></label>
+    </div>
+    <noscript><button type="submit">Save</button></noscript>
+  </fieldset>
+  <fieldset class="settings-group">
+    <legend>Read stories</legend>
+    <div class="segmented" id="readModeChoices">
+      <label><input type="radio" name="readmode" value="grey" checked><span>Grey out</span></label>
+      <label><input type="radio" name="readmode" value="hide"><span>Hide</span></label>
+    </div>
+  </fieldset>
+</form>{{end}}

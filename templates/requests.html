@@ -1,0 +1,42 @@
+{{define "content"}}<div class="home-head">
+  <p class="kicker">Provider requests</p>
+  <h1>Request a provider</h1>
+  <p class="lede">Ask the gateway owner to add a news site. Requests are reviewed on this computer; approved devices can submit too.</p>
+</div>
+
+<form id="requestForm" class="request-form">
+  <input type="url" name="url" placeholder="https://example.com/news" aria-label="Provider URL" required>
+  <input type="text" name="name" placeholder="Name (optional)" aria-label="Provider name" maxlength="80">
+  <textarea name="note" rows="2" placeholder="Note (optional)" aria-label="Note" maxlength="300"></textarea>
+  <button type="submit">Send request</button>
+  <p class="notice muted" id="requestStatus" hidden></p>
+</form>
+
+<h2 class="kicker">Requests</h2>
+<ul class="request-list">
+  {{range .Requests}}
+    <li class="request" data-id="{{.ID}}">
+      <div class="request-main">
+        <p class="request-name">
+          {{if .Name}}{{.Name}}{{else}}{{.Host}}{{end}}
+          <span class="tag status-{{.Status}}">{{.Status}}</span>
+        </p>
+        <p class="request-meta"><a href="{{.URL}}" target="_blank" rel="noopener">{{.URL}}</a> &middot; {{.Created}}</p>
+        {{if .Note}}<p class="request-meta">{{.Note}}</p>{{end}}
+      </div>
+      {{if $.IsLocal}}
+        <div class="request-actions">
+          {{if eq .Status "pending"}}
+            <button type="button" class="btn-approve" data-request-action="create">Create recipe</button>
+            <button type="button" class="btn-quiet" data-request-action="decline">Decline</button>
+          {{else}}
+            <button type="button" class="btn-quiet" data-request-action="done">Mark done</button>
+          {{end}}
+          <button type="button" class="btn-quiet" data-request-action="delete">Delete</button>
+        </div>
+      {{end}}
+    </li>
+  {{else}}
+    <li class="notice muted">No requests yet.</li>
+  {{end}}
+</ul>{{end}}

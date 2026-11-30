@@ -1,0 +1,9 @@
+{{define "content"}}<div class="error-page">
+  {{if eq .Mode "error"}}
+    <h1>Something went wrong</h1>
+    <p class="notice">{{.Error}}</p>
+  {{else}}
+    <h1>{{.Title}}</h1>
+    {{if .Error}}<p class="notice">{{.Error}}</p>{{end}}
+  {{end}}
+</div>{{end}}

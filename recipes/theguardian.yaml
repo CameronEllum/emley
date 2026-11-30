@@ -1,0 +1,49 @@
+# The Guardian (International edition) — declarative YAML selectors.
+# DCR class names are hashed per build, so selectors anchor on stable data
+# attributes instead. Every story card, in every front-page container, is a
+# div[data-format-design] with an h3.card-headline; cards without a headline
+# (e.g. most-viewed lists) are skipped automatically.
+
+sites:
+  www.theguardian.com:
+    name: "The Guardian"
+    type: "yaml"
+    home: "https://www.theguardian.com/international"
+    logo:
+      selector: "a[data-link-name='header : logo'] svg"
+      text: "The Guardian"
+      color: "#052962"
+    live_substrings:
+      - "/live/"
+    frontpage:
+      card_selector: "div[data-format-design]"
+      priority_selector: "#container-news div[data-format-design]"
+      title_selector: "h3.card-headline span.headline-text"
+      link_selector: ""
+      # Guardian puts the responsive candidates on <source srcset> siblings of
+      # the low-res placeholder <img>; the engine reads srcset off whichever
+      # element the selector lands on.
+      image_selector: "picture source[srcset], img"
+      snippet_selector: ""
+      ignore_url_substrings:
+        - "/newsletters/"
+        - "/email/"
+        - "/take-part/"
+        - "/crosswords/"
+    article:
+      title_selector: "div[data-gu-name='headline'] h1"
+      # New DCR pages use a rel=author link in the headline block; older pages
+      # use address[data-component='meta-byline']. The dateline is a fallback.
+      byline_selector: "address[data-component='meta-byline'], div[data-gu-name='headline'] a[rel='author'], [data-gu-name='dateline']"
+      content_container: "div[data-gu-name='body']"
+      block_selectors: "p, figure img"
+      remove_selectors: "[data-component='rich-link'], [data-component='newsletter-signup'], [data-component='sign-in-gate']"
+    sections:
+      - name: "World"
+        url: "https://www.theguardian.com/world"
+      - name: "UK news"
+        url: "https://www.theguardian.com/uk-news"
+      - name: "Business"
+        url: "https://www.theguardian.com/business"
+      - name: "Sport"
+        url: "https://www.theguardian.com/sport"

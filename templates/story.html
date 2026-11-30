@@ -1,0 +1,21 @@
+{{define "content"}}<article class="article">
+  {{if .FetchedFrom}}<p class="badge">{{.FetchedFrom}}</p>{{end}}
+  <h1>{{.Title}}</h1>
+  {{if .Byline}}<p class="byline">{{.Byline}}</p>{{end}}
+  <div class="article-actions">
+    {{if .SourceURL}}<button type="button" class="save-btn{{if .SavedID}} saved{{end}}" data-save-url="{{.SourceURL}}" data-saved-id="{{.SavedID}}" aria-label="{{if .SavedID}}Remove from saved{{else}}Save for later{{end}}">{{if .SavedID}}Saved{{else}}Save for later{{end}}</button>{{end}}
+    {{if .SourceURL}}<a class="origin-btn" href="{{.SourceURL}}" target="_blank" rel="noopener">View original{{if .SiteName}} on {{.SiteName}}{{end}} ↗</a>{{end}}
+  </div>
+  <div class="prose">
+    {{if .RawHTML}}
+      {{.RawHTML}}
+    {{else}}
+      {{range .Blocks}}
+        {{if eq .Type "text"}}<p>{{.Text}}</p>
+        {{else if eq .Type "subheading"}}<h2>{{.Text}}</h2>
+        {{else if eq .Type "image"}}<figure><img src="{{.ImageURL}}" loading="lazy">{{if .Caption}}<figcaption>{{.Caption}}</figcaption>{{end}}</figure>
+        {{end}}
+      {{end}}
+    {{end}}
+  </div>
+</article>{{end}}

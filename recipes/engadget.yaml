@@ -1,0 +1,49 @@
+# Engadget — declarative YAML selectors.
+#
+# Front page: every story (lead, secondary, category columns, "Recommended
+# Reads" and the infinite list) is an `li.article-item`; the wrapper class is
+# the only stable card component on the page (no data-testid attributes).
+# Headline tag varies by slot: h1 for the lead, h3 for river cards, h4 for the
+# compact recommended links, so the title selector is a comma group.
+#
+# Articles: `article.news-post` is the story container; body copy lives in
+# `div.columns-holder` panels as bare <p> plus images. Embedded images are
+# lazy-loaded from `data-lazy-src` (with a 1x1 base64 placeholder in `src`);
+# the engine resolves that attribute and ignores data: URIs.
+
+sites:
+  www.engadget.com:
+    name: "Engadget"
+    type: "yaml"
+    home: "https://www.engadget.com/"
+    logo:
+      selector: "#logo img"
+      url: "https://www.engadget.com/img/engadget-logo-RGB-default.svg"
+      text: "ENGADGET"
+      color: "#0e0811"
+    live_substrings:
+      - "/live/"
+    frontpage:
+      card_selector: "li.article-item"
+      title_selector: "h1, h3, h4"
+      link_selector: ""
+      image_selector: "img"
+      snippet_selector: ".article-excerpt"
+      ignore_url_substrings:
+        - "/author/"
+        - "/category/"
+    article:
+      title_selector: "h1.title-gallery"
+      byline_selector: ".byline-container"
+      content_container: "article.news-post"
+      block_selectors: "p, h2, img"
+      remove_selectors: ".breadcrumbs, .add-on-google-widget, .procon, .score"
+    sections:
+      - name: "Latest"
+        url: "https://www.engadget.com/latest/"
+      - name: "News"
+        url: "https://www.engadget.com/category/news/"
+      - name: "Reviews"
+        url: "https://www.engadget.com/category/reviews/"
+      - name: "Gaming"
+        url: "https://www.engadget.com/category/gaming/"

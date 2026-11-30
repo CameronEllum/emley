@@ -1,0 +1,11 @@
+{{define "content"}}
+<header class="home-head">
+  <p class="kicker">{{.Date}}</p>
+  <h1>Dashboard</h1>
+  <p class="lede" id="dashboardCount">{{len .Groups}} providers, newest stories first.</p>
+  <div class="dash-actions">
+    <button type="button" id="readModeToggle" aria-pressed="false" onclick="toggleReadMode()">Hide read</button>
+    <button type="button" id="toggleAll" onclick="toggleAllSites(this)">Collapse all</button>
+  </div>
+</header>
+{{range .Groups}}{{template "dashboard-block" .}}{{end}}{{end}}

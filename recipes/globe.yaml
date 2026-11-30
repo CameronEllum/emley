@@ -1,0 +1,51 @@
+# The Globe and Mail — RSS engine for front/section pages (the site itself is
+# client-rendered), declarative article selectors for article previews, and a
+# Wayback fallback for archived articles.
+
+sites:
+  www.theglobeandmail.com:
+    name: "The Globe and Mail"
+    type: "rss"
+    home: "https://www.theglobeandmail.com/"
+    feed: "https://www.theglobeandmail.com/arc/outboundfeeds/rss/category/canada/"
+    article_path_substrings:
+      - "/article-"
+    min_article_chars: 2500
+    hero_preserve_order: true
+    # The homepage is server-rendered but uses many card variants. Parse the
+    # articles in DOM order so the gateway matches the site's editorial order
+    # instead of the chronological Canada RSS feed.
+    frontpage:
+      card_selector: "article[data-content-id]"
+      title_selector: ".tgam-card-headline"
+      link_selector: "a.tgam-card-headline__link"
+      image_selector: "img"
+      snippet_selector: ".tgam-card-subheadline"
+      ignore_url_substrings:
+        - "/games/"
+        - "/crosswords/"
+        - "/newsletters/"
+    logo:
+      url: "/static/logos/tgam-logo.png"
+      text: "The Globe and Mail"
+      color: "#e31837"
+    sections:
+      - name: "World"
+        url: "https://www.theglobeandmail.com/world/"
+        feed: "https://www.theglobeandmail.com/arc/outboundfeeds/rss/category/world/"
+      - name: "Politics"
+        url: "https://www.theglobeandmail.com/politics/"
+        feed: "https://www.theglobeandmail.com/arc/outboundfeeds/rss/category/politics/"
+      - name: "Business"
+        url: "https://www.theglobeandmail.com/business/"
+        feed: "https://www.theglobeandmail.com/arc/outboundfeeds/rss/category/business/"
+    article:
+      title_selector: "h1"
+      content_container: "article#content-gate"
+      block_selectors: "p, figure img"
+    archive:
+      - provider: "wayback"
+        article:
+          title_selector: "h1"
+          content_container: "article"
+          block_selectors: "p, figure img"

@@ -1,0 +1,66 @@
+# Calgary Herald — declarative YAML selectors.
+#
+# Postmedia WordPress site. Every story component on the home page and section
+# pages is built from the same pieces: pm-card article cards, a
+# pm-featured-article-vertical lead story (its image is a sibling of the inner
+# <article>, so the outer div is the card), a postmedia-story-highlight feature,
+# pm-community-card publication cards, and the "Read more" heading-list items
+# beside the lead story. card_selector covers all of them.
+#
+# The Local Resources promo tiles (Job Listings, Marketplace, Obituaries, Legal
+# Notices) reuse the pm-card markup but point off-site, so the ignore filters
+# drop them. Coverage on the home page: 40 candidate containers -> 35 unique
+# stories after dropping those four promos and one duplicate (Avalanche appears
+# in both the Bow Valley community card and In Case You Missed It).
+#
+# Image cards expose the real photo as img.postmedia-image__img. The lead story's
+# image lives outside its inner <article>, hence div.pm-featured-article-vertical.
+#
+# Article pages: title is the topper h1, byline is .author-meta (date + author),
+# and the body is .article-three-column__body inside article.entry-content.
+# The topper image is included as the first block; direct-child sections inside
+# the body are the "Recommended" module and author bio and are removed.
+
+sites:
+  calgaryherald.com:
+    name: "Calgary Herald"
+    type: "yaml"
+    visibility: "public"
+    home: "https://calgaryherald.com/"
+    logo:
+      selector: ".site-branding__logo img"
+      url: "https://calgaryherald.com/wp-content/uploads/sites/2/2026/11/CalgaryHerald-Masthead-Black-NoSpace.svg"
+      text: "Calgary Herald"
+      color: "#0a0a0a"
+    frontpage:
+      card_selector: "article.pm-card, div.pm-featured-article-vertical, article.postmedia-story-highlight, div.pm-community-card, li.postmedia-heading-list__item"
+      title_selector: ".pm-card__heading-link, .pm-featured-article-vertical__heading-link, .postmedia-story-highlight__heading-link, .pm-community-card__heading a, .postmedia-heading-list__text"
+      link_selector: ".pm-card__heading-link, .pm-featured-article-vertical__heading-link, .postmedia-story-highlight__heading-link, .pm-community-card__heading a, .postmedia-heading-list__link"
+      image_selector: "img.postmedia-image__img, img.pm-community-card__image"
+      snippet_selector: ".pm-card__paragraph, .pm-featured-article-vertical__description, .postmedia-story-highlight__paragraph"
+      ignore_url_substrings:
+        - "working.com"
+        - "classifieds.calgaryherald.com"
+        - "remembering.ca"
+        - "shopping.calgaryherald.com"
+    article:
+      title_selector: "h1.postmedia-article-topper__headline"
+      byline_selector: ".author-meta__names"
+      byline:
+        time_selector: ".author-meta__date"
+        name_selector: ".author-meta__author"
+        separator: " · "
+      content_container: "article.postmedia-article-topper, article.entry-content"
+      block_selectors: ".postmedia-article-topper figure img, .article-three-column__body p, .article-three-column__body h2, .article-three-column__body h3, .article-three-column__body figure img"
+      remove_selectors: ".article-three-column__body > section, .pmd-ad-content-placeholder"
+    sections:
+      - name: "News"
+        url: "https://calgaryherald.com/category/news/"
+      - name: "Opinion"
+        url: "https://calgaryherald.com/category/opinion/"
+      - name: "Sports"
+        url: "https://calgaryherald.com/category/sports/"
+      - name: "Business"
+        url: "https://calgaryherald.com/category/business/"
+      - name: "Arts & Life"
+        url: "https://calgaryherald.com/category/arts-life/"

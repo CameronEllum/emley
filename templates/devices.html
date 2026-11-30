@@ -1,0 +1,49 @@
+{{define "content"}}<div class="home-head">
+  <p class="kicker">Access control</p>
+  <h1>Devices</h1>
+  <p class="lede">Unknown devices on your network are blocked and logged until you approve them here. Devices are identified by a browser token, not by IP address.</p>
+</div>
+
+<section class="connect">
+  <h2 class="kicker">Connect another device</h2>
+  <p class="lede">On a phone or tablet on the same network, open one of these addresses. The new device then appears under Pending for approval.</p>
+  <ul class="connect-urls">
+    {{range .ConnectURLs}}<li><code>{{.}}</code><button type="button" class="copy-url" data-copy="{{.}}" aria-label="Copy {{.}}">Copy</button></li>{{else}}<li class="notice muted">No LAN address detected.</li>{{end}}
+  </ul>
+  <p class="device-meta">On this computer: <code>{{.LocalURL}}</code></p>
+</section>
+
+{{if not .Devices}}<p class="notice muted">No devices have tried to connect yet.</p>{{end}}
+
+<h2 class="kicker">Pending</h2>
+<ul class="devices">
+  {{range .Devices}}{{if eq .Status "pending"}}{{template "device-row" .}}{{end}}{{end}}
+</ul>
+
+<h2 class="kicker">Approved</h2>
+<ul class="devices">
+  {{range .Devices}}{{if eq .Status "approved"}}{{template "device-row" .}}{{end}}{{end}}
+</ul>
+
+<h2 class="kicker">Denied</h2>
+<ul class="devices">
+  {{range .Devices}}{{if eq .Status "denied"}}{{template "device-row" .}}{{end}}{{end}}
+</ul>{{end}}
+
+{{define "device-row"}}<li class="device" data-id="{{.ID}}">
+  <div class="device-main">
+    <p class="device-name"><input class="device-name-input" type="text" value="{{.Name}}" placeholder="Name this device" aria-label="Device name" maxlength="60" data-device-rename></p>
+    <p class="device-meta">Code <strong class="device-code">{{.Code}}</strong> &middot; {{.IP}}{{if .MAC}} &middot; {{.MAC}}{{end}}</p>
+    <p class="device-meta">First seen {{.FirstSeen}} &middot; last seen {{.LastSeen}}</p>
+    {{if .UserAgent}}<p class="device-meta device-ua">{{.UserAgent}}</p>{{end}}
+  </div>
+  <div class="device-actions">
+    {{if ne .Status "approved"}}<button type="button" class="btn-approve" data-device-action="approve">Approve</button>{{end}}
+    {{if ne .Status "denied"}}<button type="button" class="btn-deny" data-device-action="deny">{{if eq .Status "approved"}}Revoke{{else}}Deny{{end}}</button>{{end}}
+    {{if eq .Status "approved"}}
+      {{if .PrivateAccess}}<button type="button" class="btn-quiet" data-device-action="private_off">Block private providers</button>
+      {{else}}<button type="button" class="btn-quiet" data-device-action="private_on">Allow private providers</button>{{end}}
+    {{end}}
+    <button type="button" class="btn-quiet" data-device-action="forget">Forget</button>
+  </div>
+</li>{{end}}

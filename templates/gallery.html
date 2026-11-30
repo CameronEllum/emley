@@ -1,0 +1,39 @@
+{{define "content"}}<article class="gallery-page">
+  <header class="gallery-head">
+    <p class="kicker">Gallery</p>
+    <h1>{{.Title}}</h1>
+    {{if .Byline}}<p class="byline">{{.Byline}}</p>{{end}}
+    <div class="article-actions">
+      {{if .SourceURL}}<button type="button" class="save-btn{{if .SavedID}} saved{{end}}" data-save-url="{{.SourceURL}}" data-saved-id="{{.SavedID}}" aria-label="{{if .SavedID}}Remove from saved{{else}}Save for later{{end}}">{{if .SavedID}}Saved{{else}}Save for later{{end}}</button>{{end}}
+      {{if .SourceURL}}<a class="origin-btn" href="{{.SourceURL}}" target="_blank" rel="noopener">View original on {{if .SiteName}}{{.SiteName}}{{else}}the site{{end}} &nearr;</a>{{end}}
+    </div>
+  </header>
+  {{if .Blocks}}
+    <div class="prose gallery-intro">
+      {{range .Blocks}}
+        {{if eq .Type "text"}}<p>{{.Text}}</p>
+        {{else if eq .Type "subheading"}}<h2>{{.Text}}</h2>
+        {{end}}
+      {{end}}
+    </div>
+  {{end}}
+  <div class="gallery-grid">
+    {{range $i, $img := .Gallery}}
+      <figure class="gallery-item">
+        <button type="button" class="gallery-open" data-index="{{$i}}" aria-label="Open image {{$i}}">
+          <img src="{{$img.URL}}" loading="lazy" alt="">
+        </button>
+        {{if $img.Caption}}<figcaption>{{$img.Caption}}</figcaption>{{end}}
+      </figure>
+    {{end}}
+  </div>
+</article>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button type="button" class="lightbox-close" aria-label="Close gallery">&times;</button>
+  <div class="lightbox-scroll" id="lightboxScroll">
+    {{range .Gallery}}
+      <figure class="lightbox-item"><img src="{{.URL}}" alt="">{{if .Caption}}<figcaption>{{.Caption}}</figcaption>{{end}}</figure>
+    {{end}}
+  </div>
+</div>{{end}}

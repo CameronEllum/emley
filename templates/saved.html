@@ -1,0 +1,21 @@
+{{define "content"}}<header class="home-head">
+  <p class="kicker">{{.Date}}</p>
+  <h1>Saved for later</h1>
+  <p class="lede">Articles and galleries copied to this device.</p>
+</header>
+{{if .Saved}}
+<div class="grid-rows saved-list">
+  {{range .Saved}}
+    <article class="story-row saved-row">
+      {{if .HeroImage}}<a href="{{.Href}}"><img src="{{.HeroImage}}" loading="lazy" alt=""></a>{{end}}
+      <div class="body">
+        <h4><a href="{{.Href}}">{{.Title}}</a></h4>
+        <p class="dek">{{if .SiteName}}{{.SiteName}} &middot; {{end}}saved {{.When}}</p>
+        <button type="button" class="saved-remove" data-saved-id="{{.ID}}" aria-label="Remove from saved">Remove</button>
+      </div>
+    </article>
+  {{end}}
+</div>
+{{else}}
+<p class="sites-empty">Nothing saved yet. Tap the bookmark on any story to keep a copy on this device.</p>
+{{end}}{{end}}

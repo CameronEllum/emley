@@ -1,0 +1,21 @@
+# CNN — Lua engine (see recipes/cnn.lua).
+
+sites:
+  www.cnn.com:
+    name: "CNN"
+    type: "lua"
+    script: "recipes/cnn.lua"
+    template: "cnn_front.html" # Optional override; falls back to base.html
+    logo:
+      selector: "svg.brand-logo__icon"
+      text: "CNN"
+      color: "#cc0000"
+    live_substrings:
+      - "/live-news/"
+    sections:
+      - name: "World"
+        url: "https://www.cnn.com/world"
+      - name: "Politics"
+        url: "https://www.cnn.com/politics"
+      - name: "Business"
+        url: "https://www.cnn.com/business"

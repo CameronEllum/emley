@@ -1,0 +1,12 @@
+{{define "content"}}{{if .FetchedFrom}}<p class="badge">{{.FetchedFrom}}</p>{{end}}
+{{if .SourceURL}}<p class="origin"><a href="{{.SourceURL}}" target="_blank" rel="noopener">View original on {{if .SiteName}}{{.SiteName}}{{else}}the site{{end}} ↗</a></p>{{end}}
+{{if .Groups}}
+  {{range .Groups}}
+    {{if .Err}}<p class="notice">{{.Err}}</p>{{end}}
+    {{template "hero-grid" .Hero}}
+    {{template "more-block" .}}
+    {{range .Sections}}{{template "section-block" .}}{{end}}
+  {{end}}
+{{else}}
+  {{template "story-grid" .Cards}}
+{{end}}{{end}}

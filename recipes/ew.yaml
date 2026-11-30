@@ -1,0 +1,30 @@
+# Entertainment Weekly — declarative YAML selectors.
+
+sites:
+  ew.com:
+    name: "Entertainment Weekly"
+    type: "yaml"
+    logo:
+      selector: "svg.icon-logo"
+      text: "EW"
+      color: "#c8102e"
+    frontpage:
+      card_selector: "a.mntl-card-list-items"
+      title_selector: ".card__title"
+      link_selector: ""
+      image_selector: "img"
+      ignore_url_substrings:
+        - "/reels/"
+    article:
+      title_selector: "h1"
+      byline_selector: ".mntl-attribution__item-name"
+      content_container: ".mntl-sc-page"
+      block_selectors: "p, img"
+      remove_selectors: ".ad, .mntl-related-content"
+    sections:
+      - name: "TV"
+        url: "https://ew.com/tv/"
+      - name: "Movies"
+        url: "https://ew.com/movies/"
+      - name: "Music"
+        url: "https://ew.com/music/"

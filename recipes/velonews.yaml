@@ -1,0 +1,44 @@
+# Velo (formerly VeloNews) — declarative YAML selectors.
+#
+# The legacy host www.velonews.com 301s to velo.outsideonline.com. The gateway
+# keys recipes by the requested host, so the entry stays on www.velonews.com
+# and the redirect is followed during the fetch.
+#
+# Front page: five hero-cluster stories (article.c-block, h2 titles), ten river
+# stories (article.c-block, h3 titles), then six per-section "bundle" features
+# (div.c-bundle, h3 titles). Hero/river media is a lazy <picture> with the real
+# URL only in <source srcset>; bundles use a lazy <img data-src>.
+#
+# Articles: the headline is an h1 inside div.article-header. Velo renders the
+# author block client-side, so there is no server-rendered byline to select;
+# the body lives in div.content-wrap.fp-contentTarget, with paragraphs,
+# h2 subheads and figure images. That container exists only on story pages, so
+# it is a safe article-mode discriminator on its own.
+
+sites:
+  www.velonews.com:
+    name: "Velo"
+    type: "yaml"
+    home: "https://www.velonews.com/"
+    logo:
+      url: "https://velo-cdn.outsideonline.com/wp-content/uploads/2023/04/Velo-Favicon.png"
+      text: "VELO"
+      color: "#151841"
+    frontpage:
+      card_selector: "article.c-block, div.c-bundle.c-bundle--post"
+      title_selector: "h2.c-block__title, h3.c-block__title, h3.c-bundle__title"
+      # Anchored on the headline link so a card without media can never fall
+      # back to its category/kicker anchor.
+      link_selector: "a.o-heading-link"
+      image_selector: "picture source[srcset], img"
+      snippet_selector: ".c-block__dek, .c-bundle__dek"
+    article:
+      title_selector: "div.article-header h1"
+      content_container: "div.content-wrap.fp-contentTarget"
+      block_selectors: "p, h2, figure img"
+      remove_selectors: ".ad-placeholder-wrapper, .tts-player"
+    sections:
+      - name: "Gravel"
+        url: "https://www.velonews.com/gravel/"
+      - name: "Mountain"
+        url: "https://www.velonews.com/mountain/"

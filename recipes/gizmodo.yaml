@@ -1,0 +1,56 @@
+# Gizmodo — declarative YAML selectors.
+#
+# Front page: every story is an <a> containing an <h3>, spread across the
+# featured grid and the per-section blocks (home-latest, home-reviews,
+# home-science, home-cyber, ...). The recipe must cover ALL of them, not just
+# the featured block; cards are deduplicated by URL. Section pages (/reviews,
+# /science, /latest) use the same anchor+h3 card shape.
+#
+# Articles: the story body is div.entry-content (WordPress prose block) inside
+# the post <article>; the page-level <h1> is the headline and time.updated is
+# the publish stamp. The byline author must be scoped to span.block — bare
+# a[rel="author"] also matches author links in the related-story sidebar.
+# Body images are real <img> tags either bare or inside <picture> (gift guides),
+# so a plain img block selector is used; ad wrappers are the only things
+# removed (product copy lives in .not-prose and must stay).
+
+sites:
+  gizmodo.com:
+    name: "Gizmodo"
+    type: "yaml"
+    visibility: "public"
+    home: "https://gizmodo.com/"
+    logo:
+      selector: "a[aria-label='Gizmodo'] svg"
+      url: "https://gizmodo.com/favicon.svg"
+      text: "GIZMODO"
+      color: "#004fff"
+    frontpage:
+      card_selector: "a[href]:has(h3)"
+      title_selector: "h3"
+      link_selector: ""
+      image_selector: "img"
+      snippet_selector: "p.line-clamp-3, p"
+      ignore_url_substrings:
+        - "/author/"
+        - "/tag/"
+        - "/newsletter"
+        - "/search"
+    article:
+      title_selector: "h1"
+      byline_selector: "time.updated"
+      byline:
+        time_selector: "time.updated"
+        name_selector: "span.block a[rel='author']"
+      content_container: "article div.entry-content"
+      block_selectors: "p, h2, h3, img"
+      remove_selectors: ".od-wrapper"
+    sections:
+      - name: "Latest"
+        url: "https://gizmodo.com/latest"
+      - name: "Reviews"
+        url: "https://gizmodo.com/reviews"
+      - name: "Science"
+        url: "https://gizmodo.com/science"
+      - name: "Deals"
+        url: "https://gizmodo.com/deals"
