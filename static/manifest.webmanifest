@@ -1,6 +1,6 @@
 {
-  "name": "Local News Gateway",
-  "short_name": "News Gateway",
+  "name": "Emley",
+  "short_name": "Emley",
   "description": "A clean, self-hosted reader for the news sites you choose.",
   "start_url": "/",
   "scope": "/",

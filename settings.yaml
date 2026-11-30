@@ -5,7 +5,7 @@
 # edits are hot-reloadable. Port and cache TTL are read at startup.
 
 gateway:
-  title: "Local News Gateway"
+  title: "Emley"
   # Bind address. "" = all interfaces (reachable from your LAN);
   # "127.0.0.1" = this computer only. Read at startup.
   host: ""
