@@ -43,9 +43,11 @@ sites:
       title_selector: "h1"
       content_container: "article#content-gate"
       block_selectors: "p, figure img"
+      remove_selectors: "[data-sophi-feature='audio-bar'], .audio-player--container"
     archive:
       - provider: "wayback"
         article:
           title_selector: "h1"
           content_container: "article"
           block_selectors: "p, figure img"
+          remove_selectors: "[data-sophi-feature='audio-bar'], .audio-player--container"
