@@ -75,8 +75,8 @@ Server endpoints used by the UI: `POST /api/quit`, `POST /api/fix-recipe`,
 manifest at `/manifest.webmanifest` and `/sw.js`.
 
 Visit tracking is server-side: successful `/view` requests are recorded in
-`data/visits.db` (SQLite) and shown at `/stats` (this device; localhost can add
-`?scope=all`).
+`data/visits.db` (SQLite) and shown at `/stats` on localhost only; localhost can
+add `?scope=all` to aggregate every device.
 
 ## What still needs Go changes
 

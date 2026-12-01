@@ -348,6 +348,11 @@ func formatVisitTime(ts int64) string {
 }
 
 func handleStats(w http.ResponseWriter, r *http.Request) {
+	if !isLocalRequest(r) || !isLoopbackHost(r.Host) {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Cache-Control", "no-store")
 	renderTemplate(w, http.StatusOK, baseTemplate, templateData{
 		Mode:  "stats",
 		Title: "Reading stats",
