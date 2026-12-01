@@ -1,0 +1,71 @@
+{{define "content"}}<header class="home-head">
+  <p class="kicker">{{.Date}}</p>
+  <h1>Reading stats</h1>
+  <p class="lede">Page views through the gateway, grouped by root domain. {{if .Stats.All}}Showing all devices.{{else}}Showing this device.{{end}}</p>
+  {{if .Stats.CanSeeAll}}<p class="stats-scope">{{if .Stats.All}}<a href="/stats">Show this device</a>{{else}}<a href="/stats?scope=all">Show all devices</a>{{end}}</p>{{end}}
+</header>
+
+{{if .Stats.Error}}<p class="notice">{{.Stats.Error}}</p>{{end}}
+
+{{if .Stats.Available}}
+<section class="stats-summary">
+  <div class="stat-card"><span class="stat-value">{{.Stats.Total}}</span><span class="stat-label">Total views</span></div>
+  <div class="stat-card"><span class="stat-value">{{.Stats.Domains}}</span><span class="stat-label">Domains</span></div>
+  <div class="stat-card"><span class="stat-value">{{.Stats.Today}}</span><span class="stat-label">Today</span></div>
+  <div class="stat-card"><span class="stat-value">{{.Stats.Week}}</span><span class="stat-label">This week</span></div>
+</section>
+
+<section class="stats-block">
+  <h2>Daily <span>last 14 days</span></h2>
+  <div class="bar-scroll"><div class="bar-chart">
+    {{range .Stats.Daily}}
+      <div class="bar" title="{{.Date}}: {{.Count}} views">
+        <span class="bar-count">{{.Count}}</span>
+        <span class="bar-track"><span class="bar-fill" style="height: {{.Percent}}%"></span></span>
+        <span class="bar-label">{{.Label}}</span>
+      </div>
+    {{end}}
+  </div></div>
+</section>
+
+<section class="stats-block">
+  <h2>Weekly <span>last 8 weeks</span></h2>
+  <div class="bar-scroll"><div class="bar-chart">
+    {{range .Stats.Weekly}}
+      <div class="bar" title="{{.Date}}: {{.Count}} views">
+        <span class="bar-count">{{.Count}}</span>
+        <span class="bar-track"><span class="bar-fill" style="height: {{.Percent}}%"></span></span>
+        <span class="bar-label">{{.Label}}</span>
+      </div>
+    {{end}}
+  </div></div>
+</section>
+
+<section class="stats-block">
+  <div class="stats-block-head">
+    <h2>By domain</h2>
+    {{if .Stats.Selected}}<a href="/stats{{if .Stats.All}}?scope=all{{end}}">Clear filter</a>{{end}}
+  </div>
+  {{if .Stats.Rows}}
+    <div class="stats-table-wrap">
+      <table class="stats-table">
+        <thead><tr><th>Domain</th><th>Today</th><th>7 days</th><th>30 days</th><th>Total</th><th>Last visit</th></tr></thead>
+        <tbody>
+          {{range .Stats.Rows}}
+            <tr{{if .Selected}} class="selected"{{end}}>
+              <td><a href="/stats?domain={{.Domain}}{{if $.Stats.All}}&amp;scope=all{{end}}">{{.Domain}}</a></td>
+              <td>{{.Today}}</td>
+              <td>{{.Week}}</td>
+              <td>{{.Month}}</td>
+              <td>{{.Total}}</td>
+              <td>{{.Last}}</td>
+            </tr>
+          {{end}}
+        </tbody>
+      </table>
+    </div>
+  {{else}}
+    <p class="sites-empty">No visits recorded yet. Open a story through the gateway and it will appear here.</p>
+  {{end}}
+</section>
+{{end}}{{end}}

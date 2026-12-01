@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/PuerkitoBio/goquery"
 )
@@ -155,5 +156,46 @@ func TestYAMLOverrideForTarget(t *testing.T) {
 	}
 	if yamlOverrideForTarget(home, map[string]any{"type": "yaml"}) {
 		t.Fatal("non-RSS recipes do not need an override")
+	}
+}
+
+func TestRootDomain(t *testing.T) {
+	cases := map[string]string{
+		"www.theguardian.com":  "theguardian.com",
+		"www.bbc.co.uk":        "bbc.co.uk",
+		"cnn.com":              "cnn.com",
+		"news.ycombinator.com": "ycombinator.com",
+		"192.168.0.1":          "192.168.0.1",
+	}
+	for host, want := range cases {
+		if got := rootDomain(host); got != want {
+			t.Fatalf("rootDomain(%q) = %q, want %q", host, got, want)
+		}
+	}
+}
+
+func TestStartOfWeek(t *testing.T) {
+	got := startOfWeek(time.Date(2026, 12, 2, 15, 30, 0, 0, time.Local))
+	want := time.Date(2026, 11, 30, 0, 0, 0, 0, time.Local)
+	if !got.Equal(want) {
+		t.Fatalf("startOfWeek = %v, want %v", got, want)
+	}
+}
+
+func TestBuildDailyBars(t *testing.T) {
+	now := time.Date(2026, 12, 2, 12, 0, 0, 0, time.Local)
+	scope := map[string]int{
+		"2026-12-01": 2,
+		"2026-12-02": 1,
+	}
+	bars := buildDailyBars(scope, now, 3)
+	if len(bars) != 3 {
+		t.Fatalf("got %d bars, want 3", len(bars))
+	}
+	if bars[0].Count != 0 || bars[1].Count != 2 || bars[2].Count != 1 {
+		t.Fatalf("unexpected counts: %#v", bars)
+	}
+	if bars[1].Percent != 100 || bars[2].Percent != 50 {
+		t.Fatalf("unexpected percents: %#v", bars)
 	}
 }

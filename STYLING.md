@@ -109,10 +109,16 @@ Gateway page
 
 Health and PWA
 - `.health`, `.health-ok`, `.health-empty`, `.health-archive`,
-  `.health-error` — localhost recipe-health dot (top bar and dashboard site
+  `.health-error` - localhost recipe-health dot (top bar and dashboard site
   headers); `title` carries the tooltip.
 - PWA icons and manifest live in `static/`; `manifest.webmanifest` is served
   from `/manifest.webmanifest` with a share target pointing at `/view`.
+
+Reading stats
+- `.stats-summary`, `.stat-card`, `.stat-value`, `.stat-label` - totals.
+- `.stats-block`, `.stats-block-head`, `.bar-scroll`, `.bar-chart`, `.bar`,
+  `.bar-track`, `.bar-fill`, `.bar-label` - daily/weekly bar charts.
+- `.stats-table-wrap`, `.stats-table` - per-root-domain counts.
 
 Feedback
 - `.notice` (inline error text), `.error-page`.

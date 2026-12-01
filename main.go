@@ -90,6 +90,7 @@ type templateData struct {
 	Requests        []requestView    // provider requests
 	Saved           []savedEntryView // saved mode: this device's saved list
 	SavedID         string           // saved mode: record being viewed
+	Stats           statsPageData    // stats mode: visit counts and charts
 	Host            string           // provider host for health lookups
 	Health          healthView       // localhost health indicator
 	Date            string           // dashboard: today's date label
@@ -120,6 +121,7 @@ var cache = newTTLCache()
 func main() {
 	settings := loadSettings()
 	cacheTTL = settings.cacheTTL()
+	initVisits()
 
 	registry.Register("yaml", &yamlEngine{})
 	registry.Register("lua", &luaEngine{})
@@ -129,6 +131,7 @@ func main() {
 	mux.HandleFunc("/", handleHome)
 	mux.HandleFunc("/dashboard", handleDashboard)
 	mux.HandleFunc("/view", handleView)
+	mux.HandleFunc("/stats", handleStats)
 	mux.HandleFunc("/saved", handleSavedPage)
 	mux.HandleFunc("/saved/view", handleSavedView)
 	mux.HandleFunc("/saved/assets/", handleSavedAsset)
@@ -1661,6 +1664,7 @@ func handleView(w http.ResponseWriter, r *http.Request) {
 		data = dataForResult(result, cfg, live)
 	}
 	data.Host = target.Host
+	recordVisit(r, target, result)
 	renderTemplate(w, http.StatusOK, result.Template, data)
 }
 
@@ -1885,6 +1889,8 @@ func pageTemplateFor(mode string) string {
 		return "story.html"
 	case "gallery":
 		return "gallery.html"
+	case "stats":
+		return "stats.html"
 	case "saved":
 		return "saved.html"
 	case "devices":

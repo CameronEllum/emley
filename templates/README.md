@@ -18,6 +18,7 @@ All presentation work happens here. No Go changes are needed unless you need new
 | `templates/story.html` | Article page (`/view?url=<article>`). |
 | `templates/gallery.html` | Gallery page: image grid + full-screen scrolling lightbox. |
 | `templates/saved.html` | "Saved for later" list for this device. |
+| `templates/stats.html` | Reading stats: totals by root domain, daily/weekly bar charts. |
 | `templates/error.html` | Error pages. |
 | `static/style.css` | All CSS. |
 | `static/app.js` | All client-side JS. |
@@ -49,6 +50,10 @@ default page.
 - `siteLink`: `Name`, `Key`, `Href`, `Logo`, `LogoHTML`, `Text`, `Color`, `Font`
 - `savedEntryView`: `ID`, `Title`, `SiteName`, `Href`, `HeroImage`, `When`
 - `healthView`: `Known`, `Status`, `Label`, `Detail`, `Checked`, `Tooltip`, `Cards`, `LastOK`
+- `statsPageData`: `Available`, `Error`, `All`, `CanSeeAll`, `Selected`,
+  `Total`, `Domains`, `Today`, `Week`, `Daily`, `Weekly`, `Rows`;
+  bars are `Label`, `Date`, `Count`, `Percent`; rows are `Domain`, `Today`,
+  `Week`, `Month`, `Total`, `Last`, `Selected`.
 
 ## Client-side state (localStorage)
 
@@ -68,6 +73,10 @@ default page.
 Server endpoints used by the UI: `POST /api/quit`, `POST /api/fix-recipe`,
 `GET/POST /api/saved` (save/delete this device's articles), plus the PWA
 manifest at `/manifest.webmanifest` and `/sw.js`.
+
+Visit tracking is server-side: successful `/view` requests are recorded in
+`data/visits.db` (SQLite) and shown at `/stats` (this device; localhost can add
+`?scope=all`).
 
 ## What still needs Go changes
 
