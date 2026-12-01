@@ -1,7 +1,7 @@
 {{define "content"}}<div class="home-head">
   <p class="kicker">Access control</p>
   <h1>Devices</h1>
-  <p class="lede">Unknown devices on your network are blocked and logged until you approve them here. Devices are identified by a browser token, not by IP address.</p>
+  <p class="lede">Unknown devices on your network are blocked and logged until you approve them here. Devices are identified by a browser token, not by IP address. Give each one a name so you can tell them apart.</p>
 </div>
 
 <section class="connect">
@@ -32,7 +32,11 @@
 
 {{define "device-row"}}<li class="device" data-id="{{.ID}}">
   <div class="device-main">
-    <p class="device-name"><input class="device-name-input" type="text" value="{{.Name}}" placeholder="Name this device" aria-label="Device name" maxlength="60" data-device-rename></p>
+    <div class="device-name-field">
+      <svg class="device-name-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <input class="device-name-input" type="text" value="{{.Name}}" placeholder="Name this device" aria-label="Device name" title="Click to rename this device" maxlength="60" data-device-rename>
+      <span class="device-name-status" aria-live="polite"></span>
+    </div>
     <p class="device-meta">Code <strong class="device-code">{{.Code}}</strong> &middot; {{.IP}}{{if .MAC}} &middot; {{.MAC}}{{end}}</p>
     <p class="device-meta">First seen {{.FirstSeen}} &middot; last seen {{.LastSeen}}</p>
     {{if .UserAgent}}<p class="device-meta device-ua">{{.UserAgent}}</p>{{end}}

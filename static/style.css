@@ -926,13 +926,18 @@ button.primary, .urlbar button {
   border-radius: var(--radius);
 }
 .device-main { flex: 1 1 18rem; min-width: 0; }
-.device-name { margin: 0 0 0.25rem; }
-.device-name-input {
-  width: 100%; max-width: 22rem; padding: 0.35rem 0.6rem;
-  font: inherit; font-weight: 600; color: var(--ink);
-  background: transparent; border: 1px solid transparent; border-radius: 8px;
+.device-name-field {
+  display: flex; align-items: center; gap: 0.45rem;
+  max-width: 24rem; margin: 0 0 0.25rem 0.6rem;
 }
-.device-name-input:hover, .device-name-input:focus { border-color: var(--hair); background: var(--paper); }
+.device-name-icon { width: 14px; height: 14px; flex: 0 0 auto; color: var(--muted); }
+.device-name-input {
+  flex: 1; min-width: 0; padding: 0.35rem 0.6rem;
+  font: inherit; font-weight: 600; color: var(--ink);
+  background: var(--paper); border: 1px solid var(--hair); border-radius: 8px;
+}
+.device-name-input:hover, .device-name-input:focus { border-color: var(--focus); background: var(--paper); }
+.device-name-status { min-width: 3.6rem; font-size: 0.75rem; color: var(--muted); }
 .device-meta { margin: 0 0 0.15rem 0.6rem; font-size: 0.82rem; color: var(--muted); }
 .device-ua { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 36rem; }
 .device-code { font-family: ui-monospace, Consolas, monospace; letter-spacing: 0.08em; color: var(--ink); }

@@ -553,10 +553,38 @@ document.querySelectorAll('.settings input[type=radio][name="live"]').forEach(fu
       .then(function () { location.reload(); })
       .catch(function () { btn.disabled = false; });
   });
+  function saveDeviceName(input) {
+    var row = input.closest('.device');
+    if (!row) { return; }
+    var value = input.value.trim();
+    if (input.dataset.savedValue === value) { return; }
+    input.dataset.savedValue = value;
+    var status = row.querySelector('.device-name-status');
+    if (status) { status.textContent = 'Saving…'; }
+    call({ action: 'rename', id: row.getAttribute('data-id'), name: value })
+      .then(function (r) {
+        if (!r.ok) { throw new Error('rename failed'); }
+        if (status) { status.textContent = 'Saved'; }
+        setTimeout(function () { if (status) { status.textContent = ''; } }, 1800);
+      })
+      .catch(function () {
+        input.dataset.savedValue = '';
+        if (status) { status.textContent = 'Could not save'; }
+      });
+  }
+
   document.addEventListener('change', function (e) {
     var input = e.target.closest('[data-device-rename]');
     if (!input) { return; }
-    call({ action: 'rename', id: input.closest('.device').getAttribute('data-id'), name: input.value });
+    saveDeviceName(input);
+  });
+
+  document.addEventListener('keydown', function (e) {
+    var input = e.target.closest('[data-device-rename]');
+    if (input && e.key === 'Enter') {
+      e.preventDefault();
+      input.blur();
+    }
   });
 })();
 
