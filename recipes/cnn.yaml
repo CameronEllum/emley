@@ -12,6 +12,7 @@ sites:
       color: "#cc0000"
     live_substrings:
       - "/live-news/"
+    hero_preserve_order: true
     sections:
       - name: "World"
         url: "https://www.cnn.com/world"
