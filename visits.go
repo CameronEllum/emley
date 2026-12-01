@@ -126,19 +126,50 @@ type statsDomainRow struct {
 	Selected bool
 }
 
+type statsOwnerRow struct {
+	Scope    string
+	Label    string
+	Detail   string
+	Today    int
+	Week     int
+	Total    int
+	Last     string
+	Selected bool
+}
+
 type statsPageData struct {
-	Available bool
-	Error     string
-	All       bool
-	CanSeeAll bool
-	Selected  string
-	Total     int
-	Domains   int
-	Today     int
-	Week      int
-	Daily     []statsBar
-	Weekly    []statsBar
-	Rows      []statsDomainRow
+	Available  bool
+	Error      string
+	Scope      string
+	ScopeLabel string
+	All        bool
+	CanSeeAll  bool
+	Selected   string
+	Total      int
+	Domains    int
+	Today      int
+	Week       int
+	Daily      []statsBar
+	Weekly     []statsBar
+	Rows       []statsDomainRow
+	OwnerRows  []statsOwnerRow
+}
+
+// statsScope resolves ?scope=all|local|anonymous|<device id>, defaulting to the
+// current request's owner.
+func statsScope(r *http.Request) string {
+	requested := strings.ToLower(strings.TrimSpace(r.URL.Query().Get("scope")))
+	switch requested {
+	case "", "device":
+		return visitOwner(r)
+	case "all", "local", "anonymous":
+		return requested
+	default:
+		if validOwner(requested) {
+			return requested
+		}
+		return visitOwner(r)
+	}
 }
 
 func loadStats(r *http.Request) statsPageData {
@@ -155,15 +186,20 @@ func loadStats(r *http.Request) statsPageData {
 		return data
 	}
 
-	data.All = data.CanSeeAll && r.URL.Query().Get("scope") == "all"
+	scope := statsScope(r)
+	data.Scope = scope
+	data.All = scope == "all"
 	data.Selected = strings.ToLower(strings.TrimSpace(r.URL.Query().Get("domain")))
-	owner := visitOwner(r)
 	now := time.Now()
+	today := now.Format("2006-01-02")
+	weekStart := startOfWeek(now).Format("2006-01-02")
+	monthStart := now.AddDate(0, 0, -29).Format("2006-01-02")
+	startDay := now.AddDate(0, 0, -55).Format("2006-01-02")
 
 	ownerWhere, ownerArgs := "", []any{}
 	if !data.All {
 		ownerWhere = " WHERE owner = ?"
-		ownerArgs = append(ownerArgs, owner)
+		ownerArgs = append(ownerArgs, scope)
 	}
 
 	totals := map[string]int{}
@@ -188,12 +224,11 @@ func loadStats(r *http.Request) statsPageData {
 
 	// 56 days covers the 14-day daily chart, 8-week weekly chart and 30-day
 	// table column.
-	startDay := now.AddDate(0, 0, -55).Format("2006-01-02")
 	dailyWhere := " WHERE day >= ?"
 	dailyArgs := []any{startDay}
 	if !data.All {
 		dailyWhere += " AND owner = ?"
-		dailyArgs = append(dailyArgs, owner)
+		dailyArgs = append(dailyArgs, scope)
 	}
 	daily := map[string]map[string]int{}
 	overall := map[string]int{}
@@ -216,10 +251,6 @@ func loadStats(r *http.Request) statsPageData {
 		overall[day] += count
 	}
 	_ = rows.Close()
-
-	today := now.Format("2006-01-02")
-	weekStart := startOfWeek(now).Format("2006-01-02")
-	monthStart := now.AddDate(0, 0, -29).Format("2006-01-02")
 
 	data.Domains = len(totals)
 	for domain, total := range totals {
@@ -249,9 +280,9 @@ func loadStats(r *http.Request) statsPageData {
 		return data.Rows[i].Domain < data.Rows[j].Domain
 	})
 
-	scope := overall
+	scopeDaily := overall
 	if data.Selected != "" {
-		scope = daily[data.Selected]
+		scopeDaily = daily[data.Selected]
 		if total, ok := totals[data.Selected]; ok {
 			data.Total = total
 		}
@@ -260,7 +291,7 @@ func loadStats(r *http.Request) statsPageData {
 			data.Total += total
 		}
 	}
-	for day, count := range scope {
+	for day, count := range scopeDaily {
 		if day == today {
 			data.Today += count
 		}
@@ -269,9 +300,157 @@ func loadStats(r *http.Request) statsPageData {
 		}
 	}
 
-	data.Daily = buildDailyBars(scope, now, 14)
-	data.Weekly = buildWeeklyBars(scope, now, 8)
+	ownerRows, scopeLabel, oerr := loadOwnerRows(scope, startDay, today, weekStart)
+	if oerr != nil {
+		log.Printf("visits: owner stats: %v", oerr)
+		data.Error = "Could not read device stats: " + shortErr(oerr)
+	}
+	data.OwnerRows = ownerRows
+	data.ScopeLabel = scopeLabel
+
+	data.Daily = buildDailyBars(scopeDaily, now, 14)
+	data.Weekly = buildWeeklyBars(scopeDaily, now, 8)
 	return data
+}
+
+// loadOwnerRows builds the household table: every known device (even with zero
+// visits), this computer, anonymous clients, and the all-devices aggregate.
+func loadOwnerRows(scope, startDay, today, weekStart string) ([]statsOwnerRow, string, error) {
+	ownerTotals := map[string]int{}
+	ownerLast := map[string]int64{}
+	rows, err := visitDB.Query(`SELECT owner, COUNT(*), MAX(ts) FROM visits GROUP BY owner`)
+	if err != nil {
+		return nil, "", err
+	}
+	for rows.Next() {
+		var owner string
+		var count int
+		var last int64
+		if err := rows.Scan(&owner, &count, &last); err != nil {
+			continue
+		}
+		ownerTotals[owner] = count
+		ownerLast[owner] = last
+	}
+	_ = rows.Close()
+
+	ownerDaily := map[string]map[string]int{}
+	rows, err = visitDB.Query(`SELECT owner, day, COUNT(*) FROM visits WHERE day >= ? GROUP BY owner, day`, startDay)
+	if err != nil {
+		return nil, "", err
+	}
+	for rows.Next() {
+		var owner, day string
+		var count int
+		if err := rows.Scan(&owner, &day, &count); err != nil {
+			continue
+		}
+		if ownerDaily[owner] == nil {
+			ownerDaily[owner] = map[string]int{}
+		}
+		ownerDaily[owner][day] += count
+	}
+	_ = rows.Close()
+
+	type deviceInfo struct {
+		name, code, ip, status string
+	}
+	byID := map[string]deviceInfo{}
+	for _, d := range devices.snapshot() {
+		byID[d.id()] = deviceInfo{name: d.Name, code: d.code(), ip: d.IP, status: d.Status}
+	}
+
+	owners := map[string]bool{"local": true}
+	for owner := range ownerTotals {
+		owners[owner] = true
+	}
+	for owner := range ownerDaily {
+		owners[owner] = true
+	}
+	for id := range byID {
+		owners[id] = true
+	}
+	if scope != "all" && scope != "local" && scope != "anonymous" {
+		owners[scope] = true
+	}
+	if ownerTotals["anonymous"] > 0 || scope == "anonymous" {
+		owners["anonymous"] = true
+	}
+
+	rowsOut := make([]statsOwnerRow, 0, len(owners))
+	all := statsOwnerRow{Scope: "all", Label: "All devices", Detail: "Every device and browser", Selected: scope == "all"}
+	var allLast int64
+	for owner := range owners {
+		row := statsOwnerRow{Scope: owner, Selected: owner == scope}
+		switch owner {
+		case "local":
+			row.Label = "This computer"
+			row.Detail = "localhost"
+		case "anonymous":
+			row.Label = "Anonymous"
+			row.Detail = "open-mode clients"
+		default:
+			if info, ok := byID[owner]; ok {
+				if strings.TrimSpace(info.name) != "" {
+					row.Label = info.name
+				} else {
+					row.Label = "Device " + info.code
+				}
+				var details []string
+				if info.name != "" && info.code != "" {
+					details = append(details, "Device "+info.code)
+				}
+				if info.ip != "" {
+					details = append(details, info.ip)
+				}
+				if info.status != "" && info.status != "approved" {
+					details = append(details, info.status)
+				}
+				row.Detail = strings.Join(details, " · ")
+			} else {
+				label := owner
+				if len(label) > 6 {
+					label = label[:6]
+				}
+				row.Label = "Device " + strings.ToUpper(label)
+				row.Detail = "forgotten device"
+			}
+		}
+		row.Total = ownerTotals[owner]
+		row.Last = formatVisitTime(ownerLast[owner])
+		for day, count := range ownerDaily[owner] {
+			if day == today {
+				row.Today += count
+			}
+			if day >= weekStart {
+				row.Week += count
+			}
+		}
+		all.Total += row.Total
+		all.Today += row.Today
+		all.Week += row.Week
+		if ownerLast[owner] > allLast {
+			allLast = ownerLast[owner]
+		}
+		rowsOut = append(rowsOut, row)
+	}
+	all.Last = formatVisitTime(allLast)
+
+	sort.Slice(rowsOut, func(i, j int) bool {
+		if rowsOut[i].Total != rowsOut[j].Total {
+			return rowsOut[i].Total > rowsOut[j].Total
+		}
+		return rowsOut[i].Label < rowsOut[j].Label
+	})
+	out := append([]statsOwnerRow{all}, rowsOut...)
+	label := "this device"
+	for _, row := range out {
+		if row.Selected {
+			label = row.Label
+			break
+		}
+	}
+	return out, label, nil
 }
 
 func buildDailyBars(scope map[string]int, now time.Time, days int) []statsBar {

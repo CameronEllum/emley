@@ -50,10 +50,12 @@ default page.
 - `siteLink`: `Name`, `Key`, `Href`, `Logo`, `LogoHTML`, `Text`, `Color`, `Font`
 - `savedEntryView`: `ID`, `Title`, `SiteName`, `Href`, `HeroImage`, `When`
 - `healthView`: `Known`, `Status`, `Label`, `Detail`, `Checked`, `Tooltip`, `Cards`, `LastOK`
-- `statsPageData`: `Available`, `Error`, `All`, `CanSeeAll`, `Selected`,
-  `Total`, `Domains`, `Today`, `Week`, `Daily`, `Weekly`, `Rows`;
-  bars are `Label`, `Date`, `Count`, `Percent`; rows are `Domain`, `Today`,
-  `Week`, `Month`, `Total`, `Last`, `Selected`.
+- `statsPageData`: `Available`, `Error`, `Scope`, `ScopeLabel`, `All`,
+  `CanSeeAll`, `Selected`, `Total`, `Domains`, `Today`, `Week`, `Daily`,
+  `Weekly`, `Rows`, `OwnerRows`; bars are `Label`, `Date`, `Count`, `Percent`;
+  domain rows are `Domain`, `Today`, `Week`, `Month`, `Total`, `Last`,
+  `Selected`; owner rows are `Scope`, `Label`, `Detail`, `Today`, `Week`,
+  `Total`, `Last`, `Selected`.
 
 ## Client-side state (localStorage)
 
@@ -75,8 +77,9 @@ Server endpoints used by the UI: `POST /api/quit`, `POST /api/fix-recipe`,
 manifest at `/manifest.webmanifest` and `/sw.js`.
 
 Visit tracking is server-side: successful `/view` requests are recorded in
-`data/visits.db` (SQLite) and shown at `/stats` on localhost only; localhost can
-add `?scope=all` to aggregate every device.
+`data/visits.db` (SQLite) and shown at `/stats` on localhost only. The household
+table lists every known device; use `?scope=all`, `?scope=local`, or
+`?scope=<device id>` to switch between them.
 
 ## What still needs Go changes
 

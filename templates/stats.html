@@ -1,13 +1,37 @@
 {{define "content"}}<header class="home-head">
   <p class="kicker">{{.Date}}</p>
   <h1>Reading stats</h1>
-  <p class="lede">Page views through the gateway, grouped by root domain. {{if .Stats.All}}Showing all devices.{{else}}Showing this device.{{end}}</p>
-  {{if .Stats.CanSeeAll}}<p class="stats-scope">{{if .Stats.All}}<a href="/stats">Show this device</a>{{else}}<a href="/stats?scope=all">Show all devices</a>{{end}}</p>{{end}}
+  <p class="lede">Page views through the gateway, grouped by root domain. Showing {{.Stats.ScopeLabel}}.</p>
 </header>
 
 {{if .Stats.Error}}<p class="notice">{{.Stats.Error}}</p>{{end}}
 
 {{if .Stats.Available}}
+{{if .Stats.OwnerRows}}
+<section class="stats-block stats-household">
+  <div class="stats-block-head">
+    <h2>Household</h2>
+    <a href="/devices">Name devices</a>
+  </div>
+  <div class="stats-table-wrap">
+    <table class="stats-table">
+      <thead><tr><th>Device</th><th>Today</th><th>7 days</th><th>Total</th><th>Last visit</th></tr></thead>
+      <tbody>
+        {{range .Stats.OwnerRows}}
+          <tr{{if .Selected}} class="selected"{{end}}>
+            <td><a href="/stats?scope={{.Scope}}">{{.Label}}</a>{{if .Detail}}<span class="stats-detail">{{.Detail}}</span>{{end}}</td>
+            <td>{{.Today}}</td>
+            <td>{{.Week}}</td>
+            <td>{{.Total}}</td>
+            <td>{{.Last}}</td>
+          </tr>
+        {{end}}
+      </tbody>
+    </table>
+  </div>
+</section>
+{{end}}
+
 <section class="stats-summary">
   <div class="stat-card"><span class="stat-value">{{.Stats.Total}}</span><span class="stat-label">Total views</span></div>
   <div class="stat-card"><span class="stat-value">{{.Stats.Domains}}</span><span class="stat-label">Domains</span></div>
@@ -44,7 +68,7 @@
 <section class="stats-block">
   <div class="stats-block-head">
     <h2>By domain</h2>
-    {{if .Stats.Selected}}<a href="/stats{{if .Stats.All}}?scope=all{{end}}">Clear filter</a>{{end}}
+    {{if .Stats.Selected}}<a href="/stats?scope={{.Stats.Scope}}">Clear filter</a>{{end}}
   </div>
   {{if .Stats.Rows}}
     <div class="stats-table-wrap">
@@ -53,7 +77,7 @@
         <tbody>
           {{range .Stats.Rows}}
             <tr{{if .Selected}} class="selected"{{end}}>
-              <td><a href="/stats?domain={{.Domain}}{{if $.Stats.All}}&amp;scope=all{{end}}">{{.Domain}}</a></td>
+              <td><a href="/stats?domain={{.Domain}}&amp;scope={{$.Stats.Scope}}">{{.Domain}}</a></td>
               <td>{{.Today}}</td>
               <td>{{.Week}}</td>
               <td>{{.Month}}</td>

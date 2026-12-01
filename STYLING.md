@@ -118,7 +118,8 @@ Reading stats
 - `.stats-summary`, `.stat-card`, `.stat-value`, `.stat-label` - totals.
 - `.stats-block`, `.stats-block-head`, `.bar-scroll`, `.bar-chart`, `.bar`,
   `.bar-track`, `.bar-fill`, `.bar-label` - daily/weekly bar charts.
-- `.stats-table-wrap`, `.stats-table` - per-root-domain counts.
+- `.stats-table-wrap`, `.stats-table`, `.stats-detail` - household table,
+  per-root-domain counts, and device name/metadata.
 
 Feedback
 - `.notice` (inline error text), `.error-page`.

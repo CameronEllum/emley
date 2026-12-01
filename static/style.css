@@ -1316,3 +1316,5 @@ body.lightbox-open { overflow: hidden; }
 @media (min-width: 700px) {
   .stats-summary { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+.stats-detail { display: block; margin-top: 0.1rem; font-size: 0.72rem; color: var(--muted); }
