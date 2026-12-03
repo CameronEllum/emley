@@ -8,6 +8,10 @@ function extract(ctx)
   if doc:Find("div.article__content"):Length() == 0 then
     local cards = {}
     doc:Find(".container__item"):Each(function(i, s)
+      -- The top streaming carousel (CNN Headlines / CNN Stream / NewsNight
+      -- promos) is not news; keep it out of the story list.
+      if s:Is(".container_streaming-carousel__item") then return end
+
       local title = trim(s:Find("span.container__headline-text"):First():Text())
       local href = attr(s:Find("a.container__link"):First(), "href")
       local img = attr(s:Find("img"):First(), "data-src")
