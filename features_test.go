@@ -274,6 +274,7 @@ func TestCNNExcludesSidebarModules(t *testing.T) {
 	cfg := recipeCfg(t, "recipes/cnn.yaml", "www.cnn.com")
 	html := `<div class="container__item container_streaming-carousel__item"><span class="container__headline-text">CNN Headlines</span></div>
 	<div class="container__item container_standard__item"><a class="container__link" href="/main-a"><span class="container__headline-text">Main A</span></a></div>
+	<div class="container__item container_standard__item"><a class="container__link" data-link-type="video" href="/video/story"><span class="container__headline-text">Video story</span></a><span class="container__video-duration">3:14</span></div>
 	<div class="container__item container_developing__item"><span class="container__headline-text">Developing story</span></div>
 	<div class="container__item container_lead-plus-headlines-with-images__item"><span class="container__headline-text">Across coverage</span></div>
 	<div class="container__item container_grid-3__item"><a class="container__link" href="/main-b"><span class="container__headline-text">Main B</span></a></div>`

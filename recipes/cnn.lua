@@ -23,7 +23,9 @@ function extract(ctx)
       end
 
       local title = trim(s:Find("span.container__headline-text"):First():Text())
-      local href = attr(s:Find("a.container__link"):First(), "href")
+      local link = s:Find("a.container__link"):First()
+      local href = attr(link, "href")
+      local linkType = string.lower(attr(link, "data-link-type"))
       local img = attr(s:Find("img"):First(), "data-src")
       if img == "" then
         img = attr(s:Find("img"):First(), "src")
@@ -31,7 +33,12 @@ function extract(ctx)
 
       local lower = string.lower(href)
       local skip = false
-      local bad = {"/videos/", "/watch", "/cnn-underscored", "/deals/", "shopping", "coupon", "sponsored"}
+      -- Video stories are not text articles; skip them even when they sit in
+      -- the main panel. Check the link type, the duration badge and the URL.
+      if string.find(linkType, "video", 1, true) then skip = true end
+      if s:Find(".container__video-duration"):Length() > 0 then skip = true end
+      if s:Find(".container__text-label--type-video, .container__text-label--type-live-video"):Length() > 0 then skip = true end
+      local bad = {"/videos/", "/video/", "/watch", "/cnn-underscored", "/deals/", "shopping", "coupon", "sponsored"}
       for _, pattern in ipairs(bad) do
         if string.find(lower, pattern, 1, true) then skip = true end
       end
