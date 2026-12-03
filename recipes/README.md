@@ -36,6 +36,11 @@ sites:
     min_article_words: 120            # optional: shorter than this = stub (default 120)
     hero_preserve_order: true         # optional: hero follows source order;
                                       # default prefers image-bearing stories
+    min_cards: 10                     # health validation: front-page card range
+    max_cards: 120
+    promo_markers:                    # health validation: promo leakage in titles
+      - "newsletter"                  # or snippets
+      - "britbox"
     paywall_markers:                  # extra phrases that indicate a paywall/stub
       - "Subscribe to continue reading"
     paywall_selector: ".paywall"      # optional DOM selector that means paywalled
@@ -45,6 +50,10 @@ sites:
 
 ```yaml
     frontpage:
+      scope_selector: "main"          # optional: only extract inside this region
+      exclude_selectors:              # optional: drop sidebar/promo modules
+        - ".promo"
+        - ".sidebar"
       card_selector: "a.card"         # one element per story
       title_selector: "h3.headline"   # scoped inside the card
       link_selector: ""               # empty = card's own href, else first <a href>
@@ -162,6 +171,22 @@ or `{type="article", title=…, byline=…, blocks=…}`.
 - Avoid matching navigation/related lists: prefer selectors anchored on a card
   component/testid, not bare `article`/`a`.
 
+## Validation and health
+
+- `scope_selector` / `exclude_selectors` (under `frontpage:`) narrow extraction
+  to the main panel and drop known promo/sidebar modules.
+- `min_cards` / `max_cards` (site level) flag suspicious front-page counts.
+- `promo_markers` flag leaked newsletter/app/promo cards by title or snippet.
+- The background warmer records `ok`, `empty`, `archive`, `suspect` or `error`.
+  A `suspect` result means the page rendered but failed validation; the health
+  dot on localhost will be orange.
+- Run a live report with:
+  ```powershell
+  .\scripts\check-recipes.ps1
+  ```
+  It calls the localhost-only `/api/recipes/check` endpoint and prints host,
+  status, card count, and issues.
+
 ## Verification (required before reporting done)
 
 1. `go build ./...` and `go vet ./...` must pass (recipes should not need Go
@@ -171,11 +196,12 @@ or `{type="article", title=…, byline=…, blocks=…}`.
    → HTTP 200, hero shows ~6 stories, images load (no broken `/…` URLs), no
    junk/navigation cards.
 3. **Coverage check.** Enumerate the page's story containers and count unique
-   story links (e.g. `[data-*]` section blocks, `<article>` cards, anchors with
-   a headline). The recipe must capture *all* real stories — do not scope
-   `card_selector` to a single container unless the others are genuinely
-   non-story (say which and why). Report: candidate link count vs cards
-   extracted (before hero/more slicing), and list the containers covered.
+   story links. Prefer a `scope_selector` for the main story panel and
+   `exclude_selectors` for known promo/sidebar modules; avoid global card
+   selectors that also catch carousels, newsletters or recommendations. Report:
+   candidate link count vs cards extracted (before hero/more slicing), the
+   containers covered, and why excluded modules are not stories. Do not use
+   title blacklists to hide extraction mistakes.
 4. Click a real article link (add `&refresh=1`) → title, byline if available,
    and body paragraphs/images render.
 5. `http://localhost:18080/dashboard` → the new provider appears with a hero.

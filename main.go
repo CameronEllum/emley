@@ -138,6 +138,7 @@ func main() {
 	mux.HandleFunc("/api/saved", handleSavedAPI)
 	mux.HandleFunc("/manifest.webmanifest", handleManifest)
 	mux.HandleFunc("/sw.js", handleServiceWorker)
+	mux.HandleFunc("/api/recipes/check", handleRecipeCheck)
 	mux.HandleFunc("/api/quit", handleQuit)
 	mux.HandleFunc("/api/fix-recipe", handleFixRecipe)
 	mux.HandleFunc("/devices", handleDevicesPage)
@@ -192,7 +193,11 @@ func warmSites() {
 			continue
 		}
 		res, ferr := getPage(target, true, false)
-		health.record(host, res, ferr)
+		var issues []string
+		if ferr == nil {
+			issues = validateResult(res, sites[host])
+		}
+		health.record(host, res, ferr, issues)
 		if stagger > 0 {
 			time.Sleep(stagger)
 		}
@@ -1075,7 +1080,13 @@ func refreshInBackground(target *url.URL, cfg map[string]any, withCfg bool) {
 			res, err = getPage(target, true, false)
 		}
 		if host := homeHostForURL(target); host != "" {
-			health.record(host, res, err)
+			var issues []string
+			if err == nil {
+				if sites, serr := loadSites(); serr == nil {
+					issues = validateResult(res, sites[host])
+				}
+			}
+			health.record(host, res, err, issues)
 		}
 	}()
 }

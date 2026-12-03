@@ -75,6 +75,8 @@ func (y *yamlEngine) extractIndex(doc *goquery.Document, targetURL *url.URL, res
 	linkSelector := strings.TrimSpace(yamlString(fp, "link_selector"))
 	imageSelector := strings.TrimSpace(yamlString(fp, "image_selector"))
 	snippetSelector := strings.TrimSpace(yamlString(fp, "snippet_selector"))
+	scopeSelector := strings.TrimSpace(yamlString(fp, "scope_selector"))
+	excludeSelectors := yamlSelectorList(fp, "exclude_selectors")
 
 	var ignore []string
 	if list, ok := fp["ignore_url_substrings"].([]any); ok {
@@ -85,11 +87,23 @@ func (y *yamlEngine) extractIndex(doc *goquery.Document, targetURL *url.URL, res
 		}
 	}
 
+	excluded := func(s *goquery.Selection) bool {
+		for _, sel := range excludeSelectors {
+			if s.Closest(sel).Length() > 0 {
+				return true
+			}
+		}
+		return false
+	}
+
 	seen := make(map[string]bool)
 	var cards []StoryCard
 
 	addCards := func(selection *goquery.Selection) {
 		selection.Each(func(_ int, s *goquery.Selection) {
+			if excluded(s) {
+				return
+			}
 			title := ""
 			if titleSelector != "" {
 				title = strings.TrimSpace(s.Find(titleSelector).First().Text())
@@ -149,13 +163,25 @@ func (y *yamlEngine) extractIndex(doc *goquery.Document, targetURL *url.URL, res
 		})
 	}
 
+	// scope_selector narrows the whole extraction to the main content region;
+	// exclude_selectors removes sidebar/promo modules inside it.
+	scope := doc.Selection
+	if scopeSelector != "" {
+		scope = doc.Find(scopeSelector)
+		if scope.Length() == 0 {
+			result.Type = PageTypeIndex
+			result.Cards = nil
+			return
+		}
+	}
+
 	// Cards matching priority_selector are collected first (e.g. the news lead
 	// container) so the hero starts with the site's main stories; the broad
 	// card_selector then adds the remaining cards (deduped by URL).
 	if prioritySelector := strings.TrimSpace(yamlString(fp, "priority_selector")); prioritySelector != "" {
-		addCards(doc.Find(prioritySelector))
+		addCards(scope.Find(prioritySelector))
 	}
-	addCards(doc.Find(cardSelector))
+	addCards(scope.Find(cardSelector))
 
 	result.Type = PageTypeIndex
 	if siteName != "" {
@@ -507,6 +533,28 @@ func yamlString(m map[string]any, key string) string {
 	}
 	s, _ := v.(string)
 	return s
+}
+
+// yamlSelectorList accepts either a YAML list of selectors or a
+// comma-separated string.
+func yamlSelectorList(m map[string]any, key string) []string {
+	var out []string
+	add := func(s string) {
+		for _, part := range strings.Split(s, ",") {
+			if p := strings.TrimSpace(part); p != "" {
+				out = append(out, p)
+			}
+		}
+	}
+	if s, ok := m[key].(string); ok {
+		add(s)
+	}
+	for _, item := range cfgList(m, key) {
+		if s, ok := item.(string); ok {
+			add(s)
+		}
+	}
+	return out
 }
 
 // yamlImageSource returns the best available source for an image element,

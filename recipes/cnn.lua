@@ -7,7 +7,12 @@ function extract(ctx)
   -- container is treated as an index (front pages and section pages alike).
   if doc:Find("div.article__content"):Length() == 0 then
     local cards = {}
-    doc:Find(".container__item"):Each(function(i, s)
+    -- The main story panel is the first zone inside the homepage layout.
+    -- Lower zones are section feeds; the sidebars inside this zone are
+    -- filtered below.
+    local scope = doc:Find("section.layout__main div.zone"):First()
+    if scope:Length() == 0 then scope = doc end
+    scope:Find(".container__item"):Each(function(i, s)
       -- The top streaming carousel (CNN Headlines / CNN Stream / NewsNight
       -- promos), the DEVELOPING rail and the ACROSS OUR COVERAGE module are
       -- sidebars, not the main story panel.

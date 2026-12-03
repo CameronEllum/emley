@@ -1244,6 +1244,7 @@ body.lightbox-open { overflow: hidden; }
 .health-ok { background: #2ea043; box-shadow: 0 0 0 2px rgb(46 160 67 / 15%); }
 .health-empty { background: #d29922; box-shadow: 0 0 0 2px rgb(210 153 34 / 15%); }
 .health-archive { background: #8250df; box-shadow: 0 0 0 2px rgb(130 80 223 / 15%); }
+.health-suspect { background: #d97706; box-shadow: 0 0 0 2px rgb(217 119 6 / 18%); }
 .health-error { background: #d1242f; box-shadow: 0 0 0 2px rgb(209 36 47 / 15%); }
 .health-unknown { background: #8a909a; }
 

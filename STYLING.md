@@ -109,8 +109,9 @@ Gateway page
 
 Health and PWA
 - `.health`, `.health-ok`, `.health-empty`, `.health-archive`,
-  `.health-error` - localhost recipe-health dot (top bar and dashboard site
-  headers); `title` carries the tooltip.
+  `.health-suspect`, `.health-error` - localhost recipe-health dot (top bar
+  and dashboard site headers); `title` carries the tooltip. `suspect` means the
+  page rendered but failed recipe validation (card count or promo markers).
 - PWA icons and manifest live in `static/`; `manifest.webmanifest` is served
   from `/manifest.webmanifest` with a share target pointing at `/view`.
 

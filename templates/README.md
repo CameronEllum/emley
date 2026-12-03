@@ -74,7 +74,9 @@ default page.
 
 Server endpoints used by the UI: `POST /api/quit`, `POST /api/fix-recipe`,
 `GET/POST /api/saved` (save/delete this device's articles), plus the PWA
-manifest at `/manifest.webmanifest` and `/sw.js`.
+manifest at `/manifest.webmanifest` and `/sw.js`. Localhost-only diagnostics:
+`GET /api/recipes/check` (live recipe report, used by
+`scripts/check-recipes.ps1`).
 
 Visit tracking is server-side: successful `/view` requests are recorded in
 `data/visits.db` (SQLite) and shown at `/stats` on localhost only. The household

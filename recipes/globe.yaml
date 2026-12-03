@@ -12,6 +12,8 @@ sites:
       - "/article-"
     min_article_chars: 2500
     hero_preserve_order: true
+    min_cards: 20
+    max_cards: 150
     # The homepage is server-rendered but uses many card variants. Parse the
     # articles in DOM order so the gateway matches the site's editorial order
     # instead of the chronological Canada RSS feed.

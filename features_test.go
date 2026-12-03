@@ -2,12 +2,14 @@ package main
 
 import (
 	"net/url"
+	"os"
 	"regexp"
 	"strings"
 	"testing"
 	"time"
 
 	"github.com/PuerkitoBio/goquery"
+	"gopkg.in/yaml.v3"
 )
 
 func TestFirstURLInText(t *testing.T) {
@@ -197,5 +199,116 @@ func TestBuildDailyBars(t *testing.T) {
 	}
 	if bars[1].Percent != 100 || bars[2].Percent != 50 {
 		t.Fatalf("unexpected percents: %#v", bars)
+	}
+}
+
+func recipeCfg(t *testing.T, file, host string) map[string]any {
+	t.Helper()
+	raw, err := os.ReadFile(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var parsed struct {
+		Sites map[string]map[string]any `yaml:"sites"`
+	}
+	if err := yaml.Unmarshal(raw, &parsed); err != nil {
+		t.Fatal(err)
+	}
+	cfg := parsed.Sites[host]
+	if cfg == nil {
+		t.Fatalf("%s has no site %s", file, host)
+	}
+	return cfg
+}
+
+func TestYAMLScopeAndExclude(t *testing.T) {
+	html := `<main class="main">
+		<article class="card story"><a href="/a"><h3>Story A</h3></a></article>
+		<article class="card promo"><a href="/promo"><h3>Promo</h3></a></article>
+	</main>
+	<article class="card story"><a href="/outside"><h3>Outside</h3></a></article>`
+	doc, err := goquery.NewDocumentFromReader(strings.NewReader(html))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cfg := map[string]any{"frontpage": map[string]any{
+		"scope_selector":    "main.main",
+		"card_selector":     "article.card",
+		"title_selector":    "h3",
+		"link_selector":     "a",
+		"exclude_selectors": []any{".promo"},
+	}}
+	u, _ := url.Parse("https://example.com/")
+	res, err := (&yamlEngine{}).Extract(doc, u, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Cards) != 1 || res.Cards[0].Title != "Story A" {
+		t.Fatalf("scope/exclude cards = %#v", res.Cards)
+	}
+}
+
+func TestBBCExcludesPromoCards(t *testing.T) {
+	cfg := recipeCfg(t, "recipes/bbc.yaml", "www.bbc.com")
+	html := `<div data-testid="dundee-card">
+		<a data-testid="internal-link" href="/news/real-story"><span data-testid="card-headline">Real story</span></a>
+	</div>
+	<div data-testid="dundee-card" class="dundee-customCard">
+		<a data-testid="internal-link" href="/promo"><span data-testid="card-headline">Newsletter promo</span></a>
+	</div>`
+	doc, err := goquery.NewDocumentFromReader(strings.NewReader(html))
+	if err != nil {
+		t.Fatal(err)
+	}
+	u, _ := url.Parse("https://www.bbc.com/")
+	res, err := (&yamlEngine{}).Extract(doc, u, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Cards) != 1 || res.Cards[0].Title != "Real story" {
+		t.Fatalf("BBC cards = %#v", res.Cards)
+	}
+}
+
+func TestCNNExcludesSidebarModules(t *testing.T) {
+	cfg := recipeCfg(t, "recipes/cnn.yaml", "www.cnn.com")
+	html := `<div class="container__item container_streaming-carousel__item"><span class="container__headline-text">CNN Headlines</span></div>
+	<div class="container__item container_standard__item"><a class="container__link" href="/main-a"><span class="container__headline-text">Main A</span></a></div>
+	<div class="container__item container_developing__item"><span class="container__headline-text">Developing story</span></div>
+	<div class="container__item container_lead-plus-headlines-with-images__item"><span class="container__headline-text">Across coverage</span></div>
+	<div class="container__item container_grid-3__item"><a class="container__link" href="/main-b"><span class="container__headline-text">Main B</span></a></div>`
+	doc, err := goquery.NewDocumentFromReader(strings.NewReader(html))
+	if err != nil {
+		t.Fatal(err)
+	}
+	u, _ := url.Parse("https://www.cnn.com/")
+	res, err := (&luaEngine{}).Extract(doc, u, cfg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var titles []string
+	for _, card := range res.Cards {
+		titles = append(titles, card.Title)
+	}
+	if strings.Join(titles, "|") != "Main A|Main B" {
+		t.Fatalf("CNN cards = %#v", titles)
+	}
+}
+
+func TestValidateResult(t *testing.T) {
+	res := &PageResult{Type: PageTypeIndex, Cards: []StoryCard{{Title: "One"}, {Title: "Two"}}}
+	if issues := validateResult(res, map[string]any{"min_cards": 3}); len(issues) == 0 {
+		t.Fatal("expected a min_cards issue")
+	}
+	res.Cards = append(res.Cards, StoryCard{Title: "Newsletter signup"})
+	issues := validateResult(res, map[string]any{
+		"min_cards":     1,
+		"promo_markers": []any{"newsletter"},
+	})
+	if !strings.Contains(strings.Join(issues, " "), "promo") {
+		t.Fatalf("expected a promo issue, got %#v", issues)
+	}
+	if issues := validateResult(res, map[string]any{"min_cards": 1}); len(issues) != 0 {
+		t.Fatalf("unexpected issues: %#v", issues)
 	}
 }

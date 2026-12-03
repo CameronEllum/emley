@@ -10,10 +10,23 @@ sites:
       color: "#bb1919"
     live_substrings:
       - "/news/live"
+    min_cards: 10
+    max_cards: 120
+    promo_markers:
+      - "newsletter"
+      - "news briefing"
+      - "world of business"
+      - "essential list"
+      - "britbox"
+      - "watch documentaries"
+      - "bbc app"
+      - "bbc account"
     frontpage:
       # Story cards are dundee-card; newsletter/app/BritBox promos are
       # dundee-customCard and must not be treated as stories.
-      card_selector: "div[data-testid='dundee-card']:not(.dundee-customCard)"
+      card_selector: "div[data-testid='dundee-card']"
+      exclude_selectors:
+        - ".dundee-customCard"
       title_selector: "[data-testid='card-headline']"
       link_selector: "a[data-testid='internal-link']"
       image_selector: "img[srcset]"

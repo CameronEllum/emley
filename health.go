@@ -13,7 +13,7 @@ import (
 
 type healthView struct {
 	Known   bool
-	Status  string // ok | empty | archive | error | unknown
+	Status  string // ok | empty | archive | suspect | error | unknown
 	Label   string
 	Detail  string
 	Checked string
@@ -37,7 +37,7 @@ type healthStore struct {
 
 var health = &healthStore{items: make(map[string]healthRecord)}
 
-func (h *healthStore) record(host string, res *PageResult, err error) {
+func (h *healthStore) record(host string, res *PageResult, err error, issues []string) {
 	if host == "" {
 		return
 	}
@@ -63,11 +63,14 @@ func (h *healthStore) record(host string, res *PageResult, err error) {
 		case len(res.Cards) == 0:
 			rec.Status = "empty"
 			rec.Detail = "0 story cards extracted"
+		case len(issues) > 0:
+			rec.Status = "suspect"
+			rec.Detail = strings.Join(issues, " · ")
 		default:
 			rec.Status = "ok"
 			rec.Detail = ""
 		}
-		if rec.Status != "empty" {
+		if rec.Status == "ok" || rec.Status == "archive" {
 			rec.LastOK = now
 		}
 	}
@@ -96,6 +99,8 @@ func (h *healthStore) get(host string) healthView {
 		v.Label = "0 stories extracted"
 	case "archive":
 		v.Label = fmt.Sprintf("Archive fallback · %d stories", rec.Cards)
+	case "suspect":
+		v.Label = fmt.Sprintf("Recipe needs review · %d stories", rec.Cards)
 	case "error":
 		v.Label = "Live fetch failed"
 	default:

@@ -15,6 +15,8 @@ sites:
       color: "#052962"
     live_substrings:
       - "/live/"
+    min_cards: 20
+    max_cards: 200
     frontpage:
       card_selector: "div[data-format-design]"
       priority_selector: "#container-news div[data-format-design]"
