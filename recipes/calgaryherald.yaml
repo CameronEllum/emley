@@ -24,7 +24,7 @@
 sites:
   calgaryherald.com:
     name: "Calgary Herald"
-    type: "yaml"
+    type: "wordpress"
     visibility: "public"
     home: "https://calgaryherald.com/"
     logo:
@@ -53,6 +53,27 @@ sites:
       content_container: "article.postmedia-article-topper, article.entry-content"
       block_selectors: ".postmedia-article-topper figure img, .article-three-column__body p, .article-three-column__body h2, .article-three-column__body h3, .article-three-column__body figure img"
       remove_selectors: ".article-three-column__body > section, .pmd-ad-content-placeholder"
+    article_api:
+      # Postmedia/WordPress serves the full post body here even when the
+      # rendered article is paywalled.
+      url: "https://calgaryherald.com/wp-json/wp/v2/posts?slug={slug}"
+    archive:
+      # archive.ph/wayback flatten Postmedia's classes into inline styles, so
+      # the archived article needs classless structural selectors.
+      - provider: "wayback"
+        article:
+          title_selector: "h1"
+          byline_selector: "article[role='article'] > pm-article-three-column > div:nth-of-type(1)"
+          content_container: "article[role='article'] pm-article-three-column > div:nth-of-type(2)"
+          block_selectors: "div > div:nth-of-type(1) > div, h2, h3, figure img"
+          remove_selectors: "[id^='pmd-content-ad']"
+      - provider: "archive.is"
+        article:
+          title_selector: "h1"
+          byline_selector: "article[role='article'] > pm-article-three-column > div:nth-of-type(1)"
+          content_container: "article[role='article'] pm-article-three-column > div:nth-of-type(2)"
+          block_selectors: "div > div:nth-of-type(1) > div, h2, h3, figure img"
+          remove_selectors: "[id^='pmd-content-ad']"
     sections:
       - name: "News"
         url: "https://calgaryherald.com/category/news/"

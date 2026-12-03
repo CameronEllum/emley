@@ -21,7 +21,7 @@ for ~3 minutes).
 sites:
   www.example.com:
     name: "Example"          # display name
-    type: "yaml"             # "yaml" | "lua" | "rss"
+    type: "yaml"             # "yaml" | "lua" | "rss" | "wordpress"
     visibility: "public"     # "public" | "private" (private = localhost + permitted devices)
     home: "https://www.example.com/"   # optional; page used for links/dashboard
     template: "example.html"          # optional provider page template; may declare {{/* hero-count: N */}}
@@ -89,6 +89,24 @@ when `card_selector` is set. Generic containers (`main`, `article`) or a page
           card_selector: "article.item"
           title_selector: "h2.title a"
 ```
+
+### Engine: `type: wordpress` (WordPress REST article fallback)
+
+Use this for WordPress/Postmedia sites whose article pages are paywalled or
+truncated. Front pages and sections use the normal YAML selectors; article
+pages use the origin selectors for title/byline, then replace the body with the
+full post from the WordPress REST API.
+
+```yaml
+    type: "wordpress"
+    article_api:
+      # {slug} = last URL segment; {path}, {host}, {url} also available.
+      url: "https://www.example.com/wp-json/wp/v2/posts?slug={slug}"
+```
+
+The API response is read for `title.rendered` and `content.rendered`; the body
+is converted to text/image blocks. If the API is unavailable, the normal
+article extraction and `archive:` fallbacks still apply.
 
 ### Engine: `type: rss` (client-rendered sites)
 
