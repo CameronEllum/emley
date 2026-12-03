@@ -13,6 +13,7 @@ sites:
     live_substrings:
       - "/live-news/"
     hero_preserve_order: true
+    more_count: 12 # keep "More top stories" to the top of the page
     sections:
       - name: "World"
         url: "https://www.cnn.com/world"
