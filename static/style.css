@@ -1319,3 +1319,42 @@ body.lightbox-open { overflow: hidden; }
 }
 
 .stats-detail { display: block; margin-top: 0.1rem; font-size: 0.72rem; color: var(--muted); }
+
+/* Hero counts below the 7-story design: avoid empty grid cells. The lead
+   spans the full width and the remaining cards fill a single row. */
+@media (min-width: 860px) {
+  .hero[data-count="1"] { grid-template-columns: minmax(0, 1fr); }
+  .hero[data-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero[data-count="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hero[data-count="4"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .hero[data-count="5"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .hero[data-count="6"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+
+  .hero[data-count="4"] > .story:first-child,
+  .hero[data-count="5"] > .story:first-child,
+  .hero[data-count="6"] > .story:first-child {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    display: block;
+    padding-bottom: 1rem;
+  }
+  .hero[data-count="4"] > .story:first-child > a,
+  .hero[data-count="5"] > .story:first-child > a,
+  .hero[data-count="6"] > .story:first-child > a {
+    position: static;
+    min-height: 0;
+  }
+  .hero[data-count="4"] > .story:first-child > a img,
+  .hero[data-count="5"] > .story:first-child > a img,
+  .hero[data-count="6"] > .story:first-child > a img {
+    position: static;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 2 / 1;
+  }
+  .hero[data-count="4"] > .story:first-child h2,
+  .hero[data-count="5"] > .story:first-child h2,
+  .hero[data-count="6"] > .story:first-child h2 {
+    font-size: 1.9rem;
+  }
+}
