@@ -1,0 +1,51 @@
+# How-To Geek — declarative YAML selectors.
+
+sites:
+  www.howtogeek.com:
+    name: "How-To Geek"
+    type: "yaml"
+    home: "https://www.howtogeek.com/"
+    hero_preserve_order: true
+    min_cards: 10
+    max_cards: 120
+    logo:
+      selector: "a.header-logo img"
+      url: "https://static0.howtogeekimages.com/assets/images/htg-logo-full-colored-light.svg?v=3.9"
+      text: "How-To Geek"
+      color: "#e56c2c"
+    frontpage:
+      # The homepage sections are section.wrapper; the sidebar is aside#secondary.
+      scope_selector: "section.wrapper"
+      card_selector: "div.display-card"
+      exclude_selectors:
+        - ".sidebar"
+        - ".ad-unit"
+        - ".adsninja-ad-zone"
+      title_selector: ".display-card-title"
+      link_selector: ".display-card-title a"
+      image_selector: "img"
+      snippet_selector: ".display-card-excerpt"
+      ignore_url_substrings:
+        - "/author/"
+        - "/category/"
+        - "/tag/"
+        - "/archive/"
+        - "/page/"
+        - "/search/"
+        - "/about/"
+        - "/newsletters"
+    article:
+      title_selector: "h1"
+      byline_selector: ".w-author-name .article-author"
+      content_container: "section#article-body"
+      block_selectors: "p, h2, h3, h4, div.responsive-img img"
+      remove_selectors: ".w-google-addus-btn--article-header-variants, .article-gallery, .display-card, .sensa-widget-content, .ad-unit, .adsninja-ad-zone, script, style, iframe"
+    sections:
+      - name: "News"
+        url: "https://www.howtogeek.com/news/"
+      - name: "Reviews"
+        url: "https://www.howtogeek.com/category/product-reviews/"
+      - name: "Windows"
+        url: "https://www.howtogeek.com/category/windows/"
+      - name: "Android"
+        url: "https://www.howtogeek.com/category/android/"
