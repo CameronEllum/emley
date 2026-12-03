@@ -9,8 +9,13 @@ function extract(ctx)
     local cards = {}
     doc:Find(".container__item"):Each(function(i, s)
       -- The top streaming carousel (CNN Headlines / CNN Stream / NewsNight
-      -- promos) is not news; keep it out of the story list.
-      if s:Is(".container_streaming-carousel__item") then return end
+      -- promos), the DEVELOPING rail and the ACROSS OUR COVERAGE module are
+      -- sidebars, not the main story panel.
+      if s:Is(".container_streaming-carousel__item") or
+         s:Is(".container_developing__item") or
+         s:Is(".container_lead-plus-headlines-with-images__item") then
+        return
+      end
 
       local title = trim(s:Find("span.container__headline-text"):First():Text())
       local href = attr(s:Find("a.container__link"):First(), "href")

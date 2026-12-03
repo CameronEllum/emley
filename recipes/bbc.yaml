@@ -11,14 +11,21 @@ sites:
     live_substrings:
       - "/news/live"
     frontpage:
-      card_selector: "div[data-testid='dundee-card']"
+      # Story cards are dundee-card; newsletter/app/BritBox promos are
+      # dundee-customCard and must not be treated as stories.
+      card_selector: "div[data-testid='dundee-card']:not(.dundee-customCard)"
       title_selector: "[data-testid='card-headline']"
       link_selector: "a[data-testid='internal-link']"
       image_selector: "img[srcset]"
       snippet_selector: "[data-testid='card-description']"
       ignore_url_substrings:
         - "/videos/"
+        - "/video/"
         - "/av/"
+        - "/newsletters"
+        - "britbox.com"
+        - "session.bbc.com"
+        - "bbc.com/app"
     article:
       title_selector: "h1"
       byline_selector: "[data-testid='byline'], [data-testid='single-byline']"
