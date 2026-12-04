@@ -1,4 +1,5 @@
 *.exe
 *.exe~
 data/
+themes/private/
 recipes/private/

@@ -1,0 +1,44 @@
+/* name: Pennine */
+/* light: #f2f4ef */
+/* dark: #121613 */
+
+:root[data-style="pennine"] {
+  --paper: #f2f4ef;
+  --surface: #e6eae1;
+  --surface-2: #dae0d4;
+  --ink: #18201a;
+  --muted: #58635a;
+  --hair: #cfd6c9;
+  --accent: #7a3e65;
+  --live: #b8293d;
+  --focus: #2e6b4e;
+
+  --heading-font: var(--sans);
+  --prose-font: Cambria, Constantia, Georgia, serif;
+  --prose-measure: 37.5rem;
+  --prose-size: clamp(1.08rem, 1.04rem + 0.2vw, 1.17rem);
+  --prose-line: 1.78;
+  --prose-gap: 1.35rem;
+}
+
+:root[data-style="pennine"][data-theme="dark"] {
+  --paper: #121613;
+  --surface: #1a201b;
+  --surface-2: #232b25;
+  --ink: #e7ece7;
+  --muted: #94a196;
+  --hair: #2b342d;
+  --accent: #d48cb9;
+  --focus: #6ec499;
+}
+
+:root[data-style="pennine"] .article h1 {
+  letter-spacing: -0.03em;
+  font-weight: 800;
+}
+
+:root[data-style="pennine"] .prose h2 {
+  font-family: var(--sans);
+  font-size: 1.25rem;
+  letter-spacing: -0.015em;
+}

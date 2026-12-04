@@ -18,6 +18,7 @@ type Settings struct {
 		Host            string `yaml:"host"`
 		Port            int    `yaml:"port"`
 		CacheTTLMinutes int    `yaml:"cache_ttl_minutes"`
+		DefaultTheme    string `yaml:"default_theme"`
 	} `yaml:"gateway"`
 	Live struct {
 		DefaultMode string `yaml:"default_mode"`
@@ -77,6 +78,9 @@ func loadSettings() *Settings {
 	}
 	if s.Gateway.CacheTTLMinutes <= 0 {
 		s.Gateway.CacheTTLMinutes = 3
+	}
+	if s.Gateway.DefaultTheme == "" {
+		s.Gateway.DefaultTheme = "default"
 	}
 	if s.Access.Mode != "open" {
 		s.Access.Mode = "approve"

@@ -13,19 +13,28 @@
 <script>
 (function () {
   try {
+    var styles = { {{range .Themes}}"{{.ID}}": { light: "{{.LightColor}}", dark: "{{.DarkColor}}" }, {{end}} };
+    window.__gwStyles = styles;
+    var style = localStorage.getItem('gw_style') || "{{.DefaultTheme}}" || 'default';
+    if (!styles[style]) { style = 'default'; }
+    if (style !== 'default') { document.documentElement.setAttribute('data-style', style); }
     var theme = localStorage.getItem('gw_theme');
     if (theme !== 'dark' && theme !== 'light') {
       theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
     }
     document.documentElement.setAttribute('data-theme', theme);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) { meta.setAttribute('content', theme === 'dark' ? '#0e1013' : '#ffffff'); }
+    if (meta) {
+      var c = styles[style] && styles[style][theme];
+      meta.setAttribute('content', c || (theme === 'dark' ? '#0e1013' : '#ffffff'));
+    }
     document.documentElement.setAttribute('data-read-mode', localStorage.getItem('gw_read_mode') === 'hide' ? 'hide' : 'grey');
   } catch (e) {}
 })();
 </script>
 <title>{{if .Title}}{{.Title}} &middot; {{end}}{{.Gateway}}</title>
 <link rel="stylesheet" href="/static/style.css">
+<link rel="stylesheet" href="/themes.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>

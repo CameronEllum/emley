@@ -1,0 +1,108 @@
+/* name: Holme */
+/* light: #fffef8 */
+/* dark: #121212 */
+
+/*
+  Holme — maximum legibility (low vision, dyslexia, tired eyes, small screens).
+  - Fonts with distinct letterforms (I l 1, O 0, b d p q) and large x-heights:
+    Atkinson Hyperlegible if installed locally, else Verdana (designed for
+    on-screen legibility), then Tahoma. No web fonts are downloaded.
+  - Larger text (~20px), 1.75 line height, and generous word and paragraph
+    spacing, following WCAG 1.4.12 text-spacing guidance.
+  - Shorter lines (~55-60 characters) so it's easier to find the next line.
+  - High contrast (~17:1) on a faint warm white. Dark mode uses a dark grey,
+    not pure black.
+  - Stronger link underlines and focus rings, and no italic body text.
+*/
+
+:root[data-style="holme"] {
+  --paper: #fffef8;
+  --surface: #f3f1e8;
+  --surface-2: #e7e4d8;
+  --ink: #141414;
+  --muted: #4a4a4a;
+  --hair: #d6d3c6;
+  --accent: #a3191d;
+  --live: #c4101c;
+  --focus: #0b57d0;
+
+  --heading-font: "Atkinson Hyperlegible", Verdana, Tahoma, "Segoe UI", sans-serif;
+  --prose-font: "Atkinson Hyperlegible", Verdana, Tahoma, "Segoe UI", sans-serif;
+  --prose-size: clamp(1.12rem, 1.05rem + 0.3vw, 1.25rem);
+  --prose-line: 1.75;
+  --prose-measure: 40rem;
+  --prose-gap: 1.6em;
+}
+
+:root[data-style="holme"][data-theme="dark"] {
+  --paper: #121212;
+  --surface: #1c1c1c;
+  --surface-2: #262626;
+  --ink: #ececec;
+  --muted: #b5b5b5;
+  --hair: #333333;
+  --accent: #ff9b93;
+  --focus: #8ab4ff;
+  --prose-line: 1.8;
+}
+
+:root[data-style="holme"] .prose {
+  letter-spacing: 0.012em;
+  word-spacing: 0.08em;
+  text-align: left;
+  hyphens: none;
+}
+
+:root[data-style="holme"] .prose em,
+:root[data-style="holme"] .prose i {
+  font-style: normal;
+  font-weight: 700;
+}
+
+:root[data-style="holme"] .prose blockquote {
+  font-style: normal;
+  color: var(--ink);
+  border-left: 4px solid var(--accent);
+}
+
+:root[data-style="holme"] .article h1 {
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+:root[data-style="holme"] .prose h2 {
+  font-size: 1.2em;
+  font-weight: 700;
+  margin: 2em 0 0.6em;
+}
+
+:root[data-style="holme"] .story h2,
+:root[data-style="holme"] .story-row h4 {
+  font-family: var(--heading-font);
+  letter-spacing: 0;
+}
+
+:root[data-style="holme"] .article .byline,
+:root[data-style="holme"] .story .dek,
+:root[data-style="holme"] .story-row .dek {
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+:root[data-style="holme"] .prose figcaption {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: var(--ink);
+}
+
+:root[data-style="holme"] .prose a {
+  color: var(--focus);
+  text-decoration-thickness: 0.12em;
+  text-underline-offset: 0.22em;
+}
+
+:root[data-style="holme"] :focus-visible {
+  outline-width: 3px;
+  outline-offset: 3px;
+}

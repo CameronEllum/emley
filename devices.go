@@ -289,8 +289,8 @@ func accessGate(next http.Handler) http.Handler {
 			return
 		}
 
-		// The stylesheet is needed by the pending page and is harmless.
-		if r.URL.Path == "/static/style.css" {
+		// The stylesheets are needed by the pending page and are harmless.
+		if r.URL.Path == "/static/style.css" || r.URL.Path == "/themes.css" {
 			next.ServeHTTP(gw, r)
 			return
 		}

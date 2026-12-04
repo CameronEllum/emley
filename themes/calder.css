@@ -1,0 +1,80 @@
+/* name: Calder */
+/* light: #f7f7f5 */
+/* dark: #17191a */
+
+/*
+  Calder — screen-native sans for fast, low-fatigue reading.
+  - The OS UI faces, which are hinted and tuned for each platform's screens:
+    Segoe UI Variable Text (Windows 11), Segoe UI, San Francisco, Roboto.
+  - 18px body with 1.6 line height and ~65 characters per line.
+  - Neutral, low-glare background; ink at ~14:1 contrast.
+  - Headlines and article text in the same family, so there's no switching cost.
+  - Clear vertical rhythm: paragraph spacing comes from the line height, and
+    subheads have more space above than below so they group with their text.
+*/
+
+:root[data-style="calder"] {
+  --paper: #f7f7f5;
+  --surface: #ededea;
+  --surface-2: #e2e2de;
+  --ink: #1f2225;
+  --muted: #5d636a;
+  --hair: #dcdcd7;
+  --accent: #b42318;
+  --live: #d4122e;
+  --focus: #1a5fd0;
+
+  --heading-font: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --prose-font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --prose-size: clamp(1.06rem, 1rem + 0.25vw, 1.15rem);
+  --prose-line: 1.6;
+  --prose-measure: 38rem;
+  --prose-gap: 1em;
+}
+
+:root[data-style="calder"][data-theme="dark"] {
+  --paper: #17191a;
+  --surface: #1f2224;
+  --surface-2: #282c2f;
+  --ink: #d6dade;
+  --muted: #959ca4;
+  --hair: #2c3033;
+  --accent: #ff9c8f;
+  --focus: #7fb0ff;
+  --prose-line: 1.66;
+}
+
+:root[data-style="calder"] .story h2,
+:root[data-style="calder"] .story-row h4 {
+  font-family: var(--heading-font);
+  font-weight: 650;
+  letter-spacing: -0.012em;
+}
+
+:root[data-style="calder"] .prose {
+  font-kerning: normal;
+  text-align: left;
+}
+
+:root[data-style="calder"][data-theme="dark"] .prose { letter-spacing: 0.008em; }
+
+:root[data-style="calder"] .article h1 {
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+
+:root[data-style="calder"] .prose h2 {
+  font-size: 1.25em;
+  font-weight: 650;
+  margin: 1.9em 0 0.5em;
+  letter-spacing: -0.01em;
+}
+
+:root[data-style="calder"] .prose a {
+  color: var(--focus);
+  text-decoration-thickness: 0.07em;
+  text-underline-offset: 0.18em;
+}
+
+:root[data-style="calder"] .prose strong { font-weight: 650; }

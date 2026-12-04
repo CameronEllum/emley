@@ -1,0 +1,49 @@
+/* name: Wire */
+/* light: #fafafa */
+/* dark: #111214 */
+
+:root[data-style="wire"] {
+  --paper: #fafafa;
+  --surface: #f0f0f0;
+  --surface-2: #e4e4e4;
+  --ink: #111111;
+  --muted: #595959;
+  --hair: #d4d4d4;
+  --accent: #b3261e;
+  --live: #d4122e;
+  --focus: #111111;
+
+  --radius: 4px;
+  --radius-sm: 4px;
+  --pill: 4px;
+
+  --heading-font: var(--sans);
+  --prose-font: Georgia, serif;
+  --prose-measure: 37rem;
+  --prose-size: clamp(1.05rem, 1.01rem + 0.2vw, 1.13rem);
+  --prose-line: 1.75;
+  --prose-gap: 1.4rem;
+}
+
+:root[data-style="wire"][data-theme="dark"] {
+  --paper: #111214;
+  --surface: #1a1c1f;
+  --surface-2: #24272b;
+  --ink: #f0f0f0;
+  --muted: #9a9da3;
+  --hair: #2e3136;
+  --accent: #ff8a80;
+  --focus: #f0f0f0;
+}
+
+:root[data-style="wire"] .kicker,
+:root[data-style="wire"] .badge,
+:root[data-style="wire"] .article .byline,
+:root[data-style="wire"] .prose figcaption {
+  font-family: ui-monospace, Consolas, "Cascadia Mono", monospace;
+}
+
+:root[data-style="wire"] .article h1 {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}

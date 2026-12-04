@@ -1,0 +1,53 @@
+/* name: Broadsheet */
+/* light: #f6f1e6 */
+/* dark: #181512 */
+
+:root[data-style="broadsheet"] {
+  --paper: #f6f1e6;
+  --surface: #ece5d5;
+  --surface-2: #e2d9c5;
+  --ink: #1e1b16;
+  --muted: #665d50;
+  --hair: #d7ceba;
+  --accent: #9e2a2b;
+  --live: #b81d24;
+  --focus: #2b4c7e;
+
+  --heading-font: Georgia, "Times New Roman", serif;
+  --prose-font: Georgia, "Times New Roman", serif;
+  --prose-measure: 36rem;
+  --prose-size: clamp(1.05rem, 1rem + 0.2vw, 1.13rem);
+  --prose-line: 1.74;
+  --prose-gap: 1.15rem;
+}
+
+:root[data-style="broadsheet"][data-theme="dark"] {
+  --paper: #181512;
+  --surface: #221e19;
+  --surface-2: #2c2721;
+  --ink: #eee7da;
+  --muted: #a69c8d;
+  --hair: #352f28;
+  --accent: #e88a7d;
+  --focus: #8eb2e6;
+}
+
+:root[data-style="broadsheet"] .article .byline {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  font-size: 0.78rem;
+}
+
+:root[data-style="broadsheet"] .prose > p:first-of-type {
+  font-size: 1.12em;
+  line-height: 1.64;
+}
+
+:root[data-style="broadsheet"] .prose > p:first-of-type::first-letter {
+  float: left;
+  font-size: 3.1em;
+  line-height: 0.85;
+  padding: 0.08em 0.14em 0 0;
+  font-weight: 700;
+  color: var(--accent);
+}

@@ -94,6 +94,8 @@ type templateData struct {
 	Host            string           // provider host for health lookups
 	Health          healthView       // localhost health indicator
 	Date            string           // dashboard: today's date label
+	Themes          []themeInfo      // available themes (from themes/*.css)
+	DefaultTheme    string           // gateway.default_theme from settings.yaml
 }
 
 const (
@@ -138,6 +140,7 @@ func main() {
 	mux.HandleFunc("/api/saved", handleSavedAPI)
 	mux.HandleFunc("/manifest.webmanifest", handleManifest)
 	mux.HandleFunc("/sw.js", handleServiceWorker)
+	mux.HandleFunc("/themes.css", handleThemesCSS)
 	mux.HandleFunc("/api/recipes/check", handleRecipeCheck)
 	mux.HandleFunc("/api/quit", handleQuit)
 	mux.HandleFunc("/api/fix-recipe", handleFixRecipe)
@@ -1847,8 +1850,15 @@ func dataForResult(res *PageResult, cfg map[string]any, live string) templateDat
 // the page template when that file exists. Templates are parsed fresh on every
 // render, so edits are hot-reloaded.
 func renderTemplate(w http.ResponseWriter, status int, override string, data templateData) {
+	settings := loadSettings()
 	if data.Gateway == "" {
-		data.Gateway = loadSettings().Gateway.Title
+		data.Gateway = settings.Gateway.Title
+	}
+	if data.DefaultTheme == "" {
+		data.DefaultTheme = settings.Gateway.DefaultTheme
+	}
+	if data.Themes == nil {
+		data.Themes = loadThemes()
 	}
 
 	data.IsLocal = requestIsLocal(w)

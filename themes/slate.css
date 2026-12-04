@@ -1,0 +1,45 @@
+/* name: Slate */
+/* light: #f4f7fb */
+/* dark: #0d131a */
+
+:root[data-style="slate"] {
+  --paper: #f4f7fb;
+  --surface: #e8eef6;
+  --surface-2: #dce4f0;
+  --ink: #101926;
+  --muted: #566478;
+  --hair: #d2dce9;
+  --accent: #c0392b;
+  --live: #d62839;
+  --focus: #1d5fd6;
+
+  --heading-font: var(--sans);
+  --prose-font: var(--sans);
+  --prose-measure: 40rem;
+  --prose-size: clamp(1.02rem, 0.98rem + 0.18vw, 1.08rem);
+  --prose-line: 1.68;
+  --prose-gap: 1.2rem;
+}
+
+:root[data-style="slate"][data-theme="dark"] {
+  --paper: #0d131a;
+  --surface: #151e29;
+  --surface-2: #1d2938;
+  --ink: #e8eef6;
+  --muted: #8fa0b5;
+  --hair: #263445;
+  --accent: #ff8a80;
+  --focus: #77a8ff;
+}
+
+:root[data-style="slate"] .story h2,
+:root[data-style="slate"] .story-row h4 {
+  font-family: var(--sans);
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+:root[data-style="slate"] .article h1 {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}

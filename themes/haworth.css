@@ -1,0 +1,81 @@
+/* name: Haworth */
+/* light: #fbf8f1 */
+/* dark: #1c1a18 */
+
+/*
+  Haworth — long-form serif reading.
+  - Screen-optimised serifs first: Sitka Text (Windows, designed for on-screen
+    reading with optical sizes), Charter (macOS), then Georgia.
+  - ~19-20px body, 1.65 line height, ~62-68 characters per line.
+  - Warm off-white paper and soft near-black ink (~13:1 contrast): high
+    contrast without the glare/halation of pure black on pure white.
+  - Dark mode avoids pure black, uses slightly dimmer text and more leading,
+    because light-on-dark text looks heavier and blurs at the edges.
+*/
+
+:root[data-style="haworth"] {
+  --paper: #fbf8f1;
+  --surface: #f2ede2;
+  --surface-2: #e8e1d3;
+  --ink: #2b2724;
+  --muted: #6a625a;
+  --hair: #e0d8ca;
+  --accent: #9a3b2e;
+  --live: #b52a2a;
+  --focus: #2f5d8a;
+
+  --heading-font: "Sitka Heading", "Sitka Text", Charter, "Bitstream Charter", Georgia, serif;
+  --prose-font: "Sitka Text", Charter, "Bitstream Charter", Georgia, Cambria, serif;
+  --prose-size: clamp(1.1rem, 1.02rem + 0.35vw, 1.25rem);
+  --prose-line: 1.65;
+  --prose-measure: 39rem;
+  --prose-gap: 1.1em;
+}
+
+:root[data-style="haworth"][data-theme="dark"] {
+  --paper: #1c1a18;
+  --surface: #252220;
+  --surface-2: #2f2b28;
+  --ink: #ddd6cb;
+  --muted: #a09789;
+  --hair: #36312d;
+  --accent: #e3a08f;
+  --focus: #93b8de;
+  --prose-line: 1.72;
+}
+
+:root[data-style="haworth"] .prose {
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+  font-optical-sizing: auto;
+  text-align: left;
+  hanging-punctuation: first;
+}
+
+:root[data-style="haworth"][data-theme="dark"] .prose { letter-spacing: 0.006em; }
+
+:root[data-style="haworth"] .article h1 {
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+:root[data-style="haworth"] .prose h2 {
+  font-size: 1.3em;
+  font-weight: 600;
+  margin-top: 2em;
+}
+
+:root[data-style="haworth"] .prose a {
+  text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.2em;
+}
+
+:root[data-style="haworth"] .prose blockquote {
+  font-style: italic;
+  color: var(--ink);
+  border-left-color: var(--accent);
+}
+
+:root[data-style="haworth"] .prose figcaption { font-size: 0.86rem; line-height: 1.45; }
